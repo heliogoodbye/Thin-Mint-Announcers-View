@@ -3650,10 +3650,7 @@ function activeBoxTrip(t, pos) {
     fldg(t, pos, 'SkaterName', '')
   ).trim().toLowerCase();
 
-  const pfx = `${CG}Team(${t}).BoxTrip(`;
-  const ids = new Set();
-  for (const k of Object.keys(S))
-    if (k.startsWith(pfx)) ids.add(k.slice(pfx.length).split(')')[0]);
+  const ids = idsIn(`Team(${t}).BoxTrip`);
 
   let genericCurrent = null;
   for (const id of ids) {
@@ -3806,19 +3803,8 @@ function timeoutIsActive() {
 function fldg(t, pos, prop, fb) {
   const fbVal  = fb !== undefined ? fb : '';
   const needle = `.TeamJam(${t}).Fielding(${pos}).${prop}`;
-  let bestP = -1, bestN = -1, bestVal = fbVal;
-  for (const k of Object.keys(S)) {
-    const idx = k.indexOf(needle);
-    if (idx < 0) continue;
-    const m = k.substring(0, idx).match(/Period\((\d+)\)[^(]*Jam\((\d+)\)[^(]*$/);
-    if (m) {
-      const p = parseInt(m[1]), n = parseInt(m[2]);
-      if (p > bestP || (p === bestP && n > bestN)) {
-        bestP = p; bestN = n; bestVal = S[k] || fbVal;
-      }
-    }
-  }
-  return bestVal;
+  const key = newestJamKey(needle, tail => tail.startsWith(needle));
+  return key ? S[key] || fbVal : fbVal;
 }
 // The position's own flag is live. A jam's Fielding flag can stay true after the skater
 // is released, so it only gets a say when CRG hasn't sent the live one.
@@ -3868,13 +3854,16 @@ function timeoutLabel() {
   return 'Official Timeout';
 }
 function el(id) { return document.getElementById(id); }
+// Both skip the page when nothing changed. Redrawing the same thing costs time and battery.
 function txt(id, t) {
   const node = el(id);
-  if (node) node.textContent = t;
+  if (node && node.textContent !== String(t)) node.textContent = t;
 }
 function htm(id, markup) {
   const node = el(id);
-  if (node) node.innerHTML = markup;
+  if (!node || node.lastMarkup === markup) return;
+  node.innerHTML = markup;
+  node.lastMarkup = markup;
 }
 
 // clock panel
@@ -4031,28 +4020,20 @@ function latestTeamJamValue(t, prop, fb = '') {
   const ids = currentTeamJamIds(t);
 
   // First try exact current-period/current-jam/team-jam paths.
-  for (const [k, val] of Object.entries(S)) {
-    for (const id of ids) {
-      if (k.includes(`.Period(${p}).Jam(${activeJam}).TeamJam(${id}).${prop}`)) return val;
-    }
+  const needles = [...ids].map(id => `.TeamJam(${id}).${prop}`);
+  const matches = tail => needles.some(n => tail.startsWith(n));
+  const jam = `Period(${p}).Jam(${activeJam})`;
+  const exact = `${jam}|${needles.join('|')}`;
+  if (!jamLookups.has(exact)) {
+    let found = null;
+    const start = CG.length + jam.length;
+    for (const k of keysIn(jam)) if (matches(k.slice(start))) { found = k; break; }
+    jamLookups.set(exact, found);
   }
 
   // Then fall back to the newest matching TeamJam field we can find.
-  let bestP = -1, bestJ = -1, bestVal = fb;
-  for (const [k, val] of Object.entries(S)) {
-    let matched = false;
-    for (const id of ids) {
-      if (k.includes(`.TeamJam(${id}).${prop}`)) { matched = true; break; }
-    }
-    if (!matched) continue;
-    const m = k.match(/Period\((\d+)\).*?Jam\((\d+)\)/);
-    if (!m) continue;
-    const pp = parseInt(m[1], 10), jj = parseInt(m[2], 10);
-    if (pp > bestP || (pp === bestP && jj > bestJ)) {
-      bestP = pp; bestJ = jj; bestVal = val;
-    }
-  }
-  return bestVal;
+  const key = jamLookups.get(exact) || newestJamKey(needles.join('|'), matches);
+  return key ? S[key] : fb;
 }
 
 
@@ -4076,18 +4057,8 @@ function latestJamValue(prop, fb = '') {
   const exact = v(`Period(${p}).Jam(${activeJam}).${prop}`, '');
   if (exact !== '') return exact;
 
-  let bestP = -1, bestJ = -1, bestVal = fb;
-  for (const [k, val] of Object.entries(S)) {
-    if (!k.includes('.Jam(') || k.includes('.TeamJam(')) continue;
-    if (!k.endsWith(`.${prop}`)) continue;
-    const m = k.match(/Period\((\d+)\).*?Jam\((\d+)\)/);
-    if (!m) continue;
-    const pp = parseInt(m[1], 10), jj = parseInt(m[2], 10);
-    if (pp > bestP || (pp === bestP && jj > bestJ)) {
-      bestP = pp; bestJ = jj; bestVal = val;
-    }
-  }
-  return bestVal;
+  const key = newestJamKey(`jam.${prop}`, tail => !tail.includes('.TeamJam(') && tail.endsWith(`.${prop}`));
+  return key ? S[key] : fb;
 }
 
 function currentJamDurationMs() {
@@ -4101,7 +4072,8 @@ function latestScoringTripInfo(t) {
   let bestTrip = 0;
   let score = null;
 
-  for (const [k, val] of Object.entries(S)) {
+  for (const k of keysIn(`Period(${p}).Jam(${activeJam})`)) {
+    const val = S[k];
     const m = k.match(/Period\((\d+)\).*?Jam\((\d+)\).*?TeamJam\(([^)]+)\).*?ScoringTrip\((\d+)\)(?:\.([^.]*)|$)/);
     if (!m) continue;
     const pp = parseInt(m[1], 10), jj = parseInt(m[2], 10);
@@ -4147,7 +4119,9 @@ function niRawValueForTeam(t) {
   const activeJam = currentJamNumberForReadout();
   const ids = currentTeamJamIds(t);
   let found = '';
-  for (const [k, val] of Object.entries(S)) {
+  const drawers = [`Period(${p}).Jam(${activeJam})`, ...[...keyFiles.keys()].filter(d => d.startsWith(`Team(${t})`))];
+  for (const k of drawers.flatMap(d => [...keysIn(d)])) {
+    const val = S[k];
     if (!/(NoInitial|NoInitialPass|NoInitialTrip|\.NI$|\bNI\b)/i.test(k)) continue;
     const raw = String(val ?? '').trim();
     if (raw === '') continue;
@@ -4293,11 +4267,7 @@ function crgSkaterIdByNumber(teamNumber, number, name) {
   if (!t) return '';
   const numClean = String(number || '').replace('#', '').trim();
   const nameClean = String(name || '').replace(/⚠️/g, '').trim().toLowerCase();
-  const pfx = `${CG}Team(${t}).Skater(`;
-  const ids = new Set();
-  for (const k of Object.keys(S)) {
-    if (k.startsWith(pfx)) ids.add(k.slice(pfx.length).split(')')[0]);
-  }
+  const ids = idsIn(`Team(${t}).Skater`);
   if (numClean) {
     for (const id of ids) {
       const rn = String(v(`Team(${t}).Skater(${id}).RosterNumber`, '') || v(`Team(${t}).Skater(${id}).Number`, '') || '').replace('#', '').trim();
@@ -4372,7 +4342,7 @@ function skaterPronounsByNameNumber(t, name, number) {
   const pfx = `${CG}Team(${t}).Skater(`;
 
   if (cleanNum) {
-    for (const k of Object.keys(S)) {
+    for (const k of keysIn(`Team(${t}).Skater`)) {
       if (!k.startsWith(pfx) || !k.endsWith('.RosterNumber')) continue;
       if (String(S[k] || '').replace('#', '').trim() !== cleanNum) continue;
       const m = k.match(/Skater\(([^)]+)\)\.RosterNumber$/);
@@ -4383,7 +4353,7 @@ function skaterPronounsByNameNumber(t, name, number) {
     }
   }
   if (cleanName) {
-    for (const k of Object.keys(S)) {
+    for (const k of keysIn(`Team(${t}).Skater`)) {
       if (!k.startsWith(pfx) || !k.endsWith('.Name')) continue;
       if (String(S[k] || '').replace(/⚠️/g, '').trim().toLowerCase() !== cleanName) continue;
       const m = k.match(/Skater\(([^)]+)\)\.Name$/);
@@ -4639,12 +4609,7 @@ function stateInfo() {
 function penHeatHtml() {
   const hot = [];
   for (const t of [1, 2]) {
-    const pfx = `${CG}Team(${t}).Skater(`;
-    const ids = new Set();
-    for (const k of Object.keys(S)) {
-      if (k.startsWith(pfx)) ids.add(k.slice(pfx.length).split(')')[0]);
-    }
-    for (const id of ids) {
+    for (const id of idsIn(`Team(${t}).Skater`)) {
       const base = `Team(${t}).Skater(${id})`;
       const cnt = vn(`${base}.PenaltyCount`, 0);
       if (cnt >= 5) hot.push({ t, num: v(`${base}.RosterNumber`,'?'), name: v(`${base}.Name`,'?'), cnt });
@@ -5085,9 +5050,8 @@ function crgLineupSnapshotForJam(p, j, team) {
 // Every Period(p).Jam(j) CRG has any data for, sorted oldest-first.
 function crgJamsInState() {
   const out = new Map();
-  const re = /\.Period\((\d+)\)\.Jam\((\d+)\)/;
-  for (const key of Object.keys(S)) {
-    const m = key.match(re);
+  for (const drawer of keyFiles.keys()) {
+    const m = drawer.match(JAM_KEY);
     if (!m) continue;
     const p = parseInt(m[1], 10);
     const j = parseInt(m[2], 10);
@@ -5386,7 +5350,7 @@ function periodPenaltyCount(period, team) {
 function gamePenaltyCount(team) {
   const periods = new Set();
   const re = new RegExp(`^${CG.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}Period\\((\\d+)\\)\\.Team${team}PenaltyCount$`);
-  for (const key of Object.keys(S)) {
+  for (const key of keysIn('Period')) {
     const m = key.match(re);
     if (m) periods.add(parseInt(m[1], 10));
   }
@@ -5579,7 +5543,9 @@ function recordWsDebug(updates) {
     wsDebugLog.unshift({ t: stamp, path, value: String(value ?? '') });
   }
   if (wsDebugLog.length > DEBUG_LOG_LIMIT) wsDebugLog.length = DEBUG_LOG_LIMIT;
-  renderWsDebug();
+  // The inspector fills itself in when it opens, so leave it alone while it's closed.
+  const inspector = el('modal-debug');
+  if (inspector && inspector.classList.contains('show')) renderWsDebug();
 }
 
 function renderWsDebug() {
@@ -5644,9 +5610,116 @@ function reportError(where, err) {
 // CRG sends null for anything it removed, like a jam that was started by mistake and undone.
 function mergeCrgState(updates) {
   for (const [key, val] of Object.entries(updates)) {
-    if (val === null) delete S[key];
-    else S[key] = val;
+    if (val === null) {
+      if (key in S) { delete S[key]; unfileKey(key); }
+    } else {
+      if (!(key in S)) fileKey(key);
+      S[key] = val;
+    }
   }
+}
+
+// By the second period CRG has sent tens of thousands of values, nearly all of them from jams that
+// are over. Reading through the lot on every update is what made long games sluggish, so each key
+// gets filed when it arrives and lookups only open the drawer they need:
+//   Team(1).Skater, Team(1).BoxTrip, Period(1).Jam(12), Clock and so on.
+let keyFiles = new Map();    // drawer name -> Set of full keys, in the order CRG sent them
+let idCache = new Map();     // drawer name -> the ids in it
+let jamTails = new Map();    // what follows Jam(n), like .TeamJam(1).Lead -> the jams that have it
+let jamLookups = new Map();  // finished "newest jam with this field" lookups
+const NO_KEYS = new Set();
+const JAM_KEY = /^Period\((\d+)\)\.Jam\((\d+)\)/;
+
+function resetKeyFiles() {
+  keyFiles = new Map();
+  idCache = new Map();
+  jamTails = new Map();
+  jamLookups = new Map();
+}
+
+function drawerFor(key) {
+  if (!key.startsWith(CG)) return 'other';
+  const path = key.slice(CG.length);
+  const jam = path.match(JAM_KEY);
+  if (jam) return jam[0];
+  if (path.startsWith('Team(')) {
+    const team = path.slice(0, path.indexOf(')') + 1);
+    const rest = path.slice(team.length);
+    const paren = rest.indexOf('(');
+    return paren < 0 ? team : team + rest.slice(0, paren);
+  }
+  const end = path.search(/[(.]/);
+  return end < 0 ? 'other' : path.slice(0, end);
+}
+
+function fileKey(key) {
+  const drawer = drawerFor(key);
+  let keys = keyFiles.get(drawer);
+  if (!keys) keyFiles.set(drawer, keys = new Set());
+  keys.add(key);
+  idCache.delete(drawer);
+  if (JAM_KEY.test(drawer)) {
+    const tail = key.slice(CG.length + drawer.length);
+    let jams = jamTails.get(tail);
+    if (!jams) jamTails.set(tail, jams = new Set());
+    jams.add(drawer);
+    jamLookups.clear();
+  }
+}
+
+function unfileKey(key) {
+  const drawer = drawerFor(key);
+  const keys = keyFiles.get(drawer);
+  if (!keys) return;
+  keys.delete(key);
+  if (!keys.size) keyFiles.delete(drawer);
+  idCache.delete(drawer);
+  if (JAM_KEY.test(drawer)) {
+    const tail = key.slice(CG.length + drawer.length);
+    const jams = jamTails.get(tail);
+    if (jams) {
+      jams.delete(drawer);
+      if (!jams.size) jamTails.delete(tail);
+    }
+    jamLookups.clear();
+  }
+}
+
+function keysIn(drawer) {
+  return keyFiles.get(drawer) || NO_KEYS;
+}
+
+// Every id in a drawer, so idsIn('Team(1).Skater') is team 1's skaters.
+function idsIn(drawer) {
+  let ids = idCache.get(drawer);
+  if (!ids) {
+    ids = new Set();
+    const start = CG.length + drawer.length + 1;
+    for (const k of keysIn(drawer)) ids.add(k.slice(start).split(')')[0]);
+    idCache.set(drawer, ids);
+  }
+  return ids;
+}
+
+// The key for a field in the newest jam that has it. `matches` looks at what follows Jam(n).
+function newestJamKey(name, matches) {
+  if (jamLookups.has(name)) return jamLookups.get(name);
+  let bestP = -1, bestJ = -1, best = '';
+  for (const [tail, jams] of jamTails) {
+    if (!matches(tail)) continue;
+    for (const drawer of jams) {
+      const m = drawer.match(JAM_KEY);
+      const p = parseInt(m[1], 10), j = parseInt(m[2], 10);
+      if (p > bestP || (p === bestP && j > bestJ)) { bestP = p; bestJ = j; best = drawer; }
+    }
+  }
+  let found = null;
+  if (best) {
+    const start = CG.length + best.length;
+    for (const k of keysIn(best)) if (matches(k.slice(start))) { found = k; break; }
+  }
+  jamLookups.set(name, found);
+  return found;
 }
 
 // A jam that really finished moves the upcoming number on by one. If it didn't, the start was undone.
@@ -5695,6 +5768,7 @@ function applyState(updates) {
   if (isSnapshot) {
     // Start clean so nothing CRG removed while we were away lingers on the board.
     S = {};
+    resetKeyFiles();
     awaitingSnapshot = false;
   }
   mergeCrgState(updates);
@@ -6240,11 +6314,7 @@ const OFFICIAL_ROLES = {
 
 function crgOfficialsFromState(kind) {
   // kind is 'Ref' or 'Nso'. Each id is a CRG uuid; skip empty shells with no name or role.
-  const pfx = `${CG}${kind}(`;
-  const ids = new Set();
-  for (const k of Object.keys(S)) {
-    if (k.startsWith(pfx)) ids.add(k.slice(pfx.length).split(')')[0]);
-  }
+  const ids = idsIn(kind);
   const out = [];
   for (const id of ids) {
     const base = `${CG}${kind}(${id})`;
@@ -6366,11 +6436,7 @@ function derbyNumberCompare(a, b) {
 }
 
 function crgTeamRoster(t) {
-  const pfx = `${CG}Team(${t}).Skater(`;
-  const ids = new Set();
-  for (const k of Object.keys(S)) {
-    if (k.startsWith(pfx)) ids.add(k.slice(pfx.length).split(')')[0]);
-  }
+  const ids = idsIn(`Team(${t}).Skater`);
   const out = [];
   for (const id of ids) {
     const base = `${CG}Team(${t}).Skater(${id})`;
@@ -6585,7 +6651,7 @@ function lookupRosterNumber(name, teamNum){
   const cleanName = String(name || '').replace(/⚠️/g,'').trim().toLowerCase();
   if (!cleanName) return '';
   const pfx = `${CG}Team(${t}).Skater(`;
-  for (const k of Object.keys(S)){
+  for (const k of keysIn(`Team(${t}).Skater`)){
     if (!k.startsWith(pfx)) continue;
     const m = k.match(/Team\(\d+\)\.Skater\(([^)]+)\)\.(Name|SkaterName)$/i);
     if (!m) continue;
@@ -6797,7 +6863,7 @@ function penaltiesForSkaterInJam(name, number, teamNum, period, jamN) {
   const pfx = `${CG}Team(${t}).Skater(`;
   const skaterIds = new Set();
 
-  for (const k of Object.keys(S)) {
+  for (const k of keysIn(`Team(${t}).Skater`)) {
     if (!k.startsWith(pfx)) continue;
     const m = k.match(/Team\(\d+\)\.Skater\(([^)]+)\)\.([^.]+)$/);
     if (!m) continue;
@@ -6812,7 +6878,7 @@ function penaltiesForSkaterInJam(name, number, teamNum, period, jamN) {
   for (const id of skaterIds) {
     const penPfx = `${CG}Team(${t}).Skater(${id}).Penalty(`;
     const penIds = new Set();
-    for (const k of Object.keys(S)) {
+    for (const k of keysIn(`Team(${t}).Skater`)) {
       if (!k.startsWith(penPfx)) continue;
       const m = k.match(/\.Penalty\(([^)]+)\)/);
       if (m) penIds.add(m[1]);
@@ -7366,25 +7432,20 @@ setInterval(() => {
   // reports more penalties than we can identify by code, the render surfaces the
   // gap instead of inventing placeholder events.
   function collectPenaltyDetails(){
-    const stateObj = (typeof S === "object" && S) ? S : {};
     const CGp = typeof CG === "string" ? CG : "ScoreBoard.CurrentGame.";
     const out = [];
 
     for (const t of [1, 2]){
-      const skaterPfx = `${CGp}Team(${t}).Skater(`;
-      const skaterIds = new Set();
-      for (const key of Object.keys(stateObj)){
-        if (key.startsWith(skaterPfx)) skaterIds.add(key.slice(skaterPfx.length).split(")")[0]);
-      }
+      const skaterKeys = keysIn(`Team(${t}).Skater`);
 
-      for (const sid of skaterIds){
+      for (const sid of idsIn(`Team(${t}).Skater`)){
         const base = `Team(${t}).Skater(${sid})`;
         const crgCount = Number(v(`${base}.PenaltyCount`, 0)) || 0;
 
         // Collect this skater's penalty ids, then read each record directly.
         const penPfx = `${CGp}${base}.Penalty(`;
         const penaltyIds = new Set();
-        for (const key of Object.keys(stateObj)){
+        for (const key of skaterKeys){
           if (key.startsWith(penPfx)) penaltyIds.add(key.slice(penPfx.length).split(")")[0]);
         }
 
@@ -8252,7 +8313,7 @@ setInterval(() => {
     const out = [];
     [1,2].forEach(team => {
       const pfx = `${CG}Team(${team}).Skater(`;
-      Object.keys(S).forEach(k => {
+      keysIn(`Team(${team}).Skater`).forEach(k => {
         if(!k.startsWith(pfx) || !k.endsWith(").PenaltyCount")) return;
         const base = k.slice(0, -".PenaltyCount".length);
         const code = String(S[`${base}.Penalty(0).Code`] ?? "").trim().toUpperCase();

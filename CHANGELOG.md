@@ -4,6 +4,7 @@ Changes documented for versions 1.4.2 through 1.4.6, newest first.
 
 ## 1.4.6
 
+- Fixed the sluggishness in long games. The board handles updates about 100 times faster than before, uses far less processor power, and no longer slows down as jams add up.
 - Lineups, team names, scores, the score gap and Penalty Heat now size themselves to the screen: bigger on tablets and large monitors, and all five skaters stay visible on small laptops without zooming out.
 - Period and Jam # are now the same size as the clocks beside them.
 - Jam history, Period Summary and Game Totals grow with the screen.
