@@ -142,6 +142,8 @@ body.light{
 .state-anchor{height:22px;display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden;}
 #state-badge{min-width:48px;max-width:100%;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .pen-block{padding-top:6px;}
+.pen-block-clickable{cursor:pointer;}
+.pen-block-clickable:focus-visible{outline:2px solid var(--active);outline-offset:2px;border-radius:8px;}
 .center-panel .hdiv{margin:2px 0;}
 .center-label{text-align:center;margin-bottom:6px;}
 .pen-empty{font-size:9.5px;color:var(--txt2);text-align:center;width:100%;padding:4px 0;}
@@ -168,6 +170,7 @@ body.light{
 .jam-scorer-name{overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .jam-flags{display:flex;align-items:center;gap:4px;flex-shrink:0;}
 .jam-outcome{flex-shrink:0;margin-left:auto;padding-left:4px;display:flex;align-items:center;gap:4px;}
+.jam-outcome:empty{display:none;}
 .per-grid{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2px 10px;width:100%;overflow:hidden;}
 .per-row-lbl{font-size:7.5px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .per-val{font-size:11px;font-weight:500;text-align:center;white-space:nowrap;}
@@ -425,6 +428,7 @@ body.light #app{
   font-weight:850;
 }
 .pos-row:first-child .pos-tag{color:var(--lead-c);}
+.jam-lap{font-size:10px;font-weight:400;white-space:nowrap;}
 .team-footer{
   padding-top:6px;
 }
@@ -642,6 +646,8 @@ body.remote .remote-only { display: flex !important; }
   flex-shrink: 0;
   z-index: 10;
 }
+.conn-badge.is-lost { cursor: pointer; background: var(--danger-bg); border-color: var(--danger-b); }
+.conn-badge.is-lost .stxt { color: var(--danger-c); }
 .sdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
   box-shadow: 0 0 7px currentColor; }
 .sdot-ok   { background: var(--lead-c);    color: var(--lead-c); }
@@ -794,7 +800,6 @@ body:not(.remote) #disc { display: none !important; }
 .tmav-footer-action{white-space:nowrap;}
 .tmav-footer-sep{color:var(--txt3);margin:0 4px;}
 .inside-track-keycap{height:17px;min-width:20px;font-size:10px;color:var(--txt2);}
-#modal-penalty-detail{display:none !important;}
 
 
 /* ── v1.3.1 Quiet inline hotkey buttons ── */
@@ -1283,6 +1288,30 @@ body.view-tablet .period-panel{
   gap:10px;
 }
 
+.penalty-team-head{
+  grid-column:1/-1;
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  padding:2px 2px 4px;
+  border-bottom:1px solid var(--border);
+  margin-top:6px;
+}
+
+.penalty-team-head:first-child{margin-top:0;}
+
+.penalty-team-name{font-size:14px;font-weight:900;letter-spacing:.01em;text-transform:uppercase;color:var(--lead-c);}
+
+.penalty-team-total{
+  font-size:11px;
+  font-weight:700;
+  color:var(--txt2);
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  white-space:nowrap;
+}
+
 .penalty-skater-card{
   border:1px solid var(--border);
   border-radius:12px;
@@ -1383,6 +1412,14 @@ body.view-tablet .period-panel{
   font-weight:950;
   letter-spacing:.06em;
   text-transform:uppercase;
+}
+
+.penalty-detail-gap{
+  margin-top:7px;
+  font-size:11px;
+  line-height:1.35;
+  color:var(--call-c);
+  font-weight:700;
 }
 
 .penalty-empty-state{
@@ -2303,6 +2340,166 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
 .jam-hist-link{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px;text-decoration-color:var(--txt3);border-radius:3px;transition:color .12s;}
 .jam-hist-link:hover,.jam-hist-link:focus-visible{color:var(--lead-c);text-decoration-color:var(--lead-c);outline:none;}
 
+/* Lineup text is sized from the space the lineup actually has, so names fill
+   a big monitor and still fit on a small laptop. Browsers too old for cqh/cqw
+   skip these lines and keep the regular sizes above. */
+body:not(.view-compact) #app .lineup{container-type:size;padding:0;}
+body:not(.view-compact) #app .pos-row{gap:clamp(6px,1.5cqw,14px);min-height:0;overflow:visible;}
+body:not(.view-compact) #app .pos-name{font-size:calc(clamp(12px,min(8.2cqh,4cqw),30px) * var(--name-fit,1));line-height:1.15;}
+body:not(.view-compact) #app .pos-row:first-child .pos-name{font-size:calc(clamp(14px,min(10.4cqh,4.8cqw),38px) * var(--name-fit,1));}
+body:not(.view-compact) #app .pos-num{font-size:clamp(9px,min(6.6cqh,3.1cqw),23px);min-width:3.8em;}
+body:not(.view-compact) #app .pos-tag{font-size:clamp(7.5px,min(4.6cqh,2.1cqw),15px);min-width:5.6em;}
+body:not(.view-compact) #app .pos-right,body:not(.view-compact) #app .pos-right *{font-size:clamp(9px,min(6.2cqh,2.9cqw),21px);}
+body:not(.view-compact) #app .jammer-score-badge{font-size:clamp(9px,min(6.2cqh,2.7cqw),21px);padding:.18em .6em;line-height:1.1;height:auto;}
+body:not(.view-compact) #app .pos-right .box-badge{font-size:clamp(8px,min(5.6cqh,2.4cqw),19px);height:auto;padding:.3em .7em;line-height:1.1;}
+body:not(.view-compact) #app .skater-penalty-warn{font-size:1em;}
+body:not(.view-compact) #app .team-panel{container-type:inline-size;}
+body:not(.view-compact) #app .team-name{font-size:clamp(12px,3.9cqw,27px);line-height:1.15;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;}
+body:not(.view-compact) #app .team-badges .badge{font-size:clamp(7.5px,min(2.1cqw,1.5vh),14px);}
+body:not(.view-compact) #app .team-score{font-size:clamp(38px,min(14.5cqw,8.6vh),100px);}
+body:not(.view-compact) #app .star,body:not(.view-compact) #app .power-jam-bolt{font-size:clamp(28px,min(9.6cqw,5.4vh),62px);}
+
+/* Same idea for the score gap and Penalty Heat in the middle */
+body:not(.view-compact) #app .center-panel{container-type:size;}
+body:not(.view-compact) #app .diff-val{font-size:clamp(34px,min(20cqh,24cqw),104px);}
+body:not(.view-compact) #app .diff-arrow{font-size:clamp(20px,min(9cqh,11cqw),46px);}
+body:not(.view-compact) #app .state-block .badge{font-size:clamp(10px,min(4.4cqh,4.4cqw),20px);height:auto;min-height:0;line-height:1.2;padding:.35em 1em;}
+body:not(.view-compact) #app .state-block{flex-shrink:0;overflow:visible;}
+body:not(.view-compact) #app .state-block .badge{flex-shrink:0;}
+body:not(.view-compact) #app .state-anchor{height:auto;min-height:0;flex-shrink:0;overflow:visible;}
+body:not(.view-compact) #app #pen-heat{display:inline-flex;max-width:100%;min-width:0;flex-direction:column;gap:min(1.2cqh,6px);}
+body:not(.view-compact) #app .pen-row{max-width:100%;min-width:0;}
+body:not(.view-compact) #app .pen-num{width:1.75em;height:1.75em;}
+body:not(.view-compact) #app .team-panel .team-header .lbl{font-size:clamp(7px,2.2cqw,14px);}
+body:not(.view-compact) #app .center-panel .lbl{font-size:clamp(8px,min(2.8cqh,3.2cqw),15px);}
+body:not(.view-compact) #app .pen-row,body:not(.view-compact) #app .pen-row *{font-size:clamp(10px,min(5cqh,5cqw),23px);}
+
+/* Period and Jam # match the clocks beside them */
+body:not(.view-compact) #app .tb-big,body:not(.view-compact) #app .tb-sm{font-size:27px;font-weight:900;}
+body.view-tablet:not(.view-compact) #app .tb-big,
+body.view-tablet:not(.view-compact) #app .tb-sm{font-size:calc(30px * var(--tablet-text-scale));}
+body:not(.view-compact) #app .topbar .lbl{font-size:clamp(8.5px,.92vw,10.5px);}
+body:not(.view-compact) #app .tb-wall-time{font-size:20px;}
+body:not(.view-compact) #app .tb-wall-zone{font-size:8px;}
+body.view-tablet:not(.view-compact) #app .tb-wall-time{font-size:24px;}
+body.view-tablet:not(.view-compact) #app .tb-wall-zone{font-size:9px;}
+
+/* Inside Track. A long note shrinks before it gets cut off. */
+body:not(.view-compact) #app .inside-track{min-height:28px;}
+body:not(.view-compact) #app #inside-track-text{font-size:calc(14px * var(--name-fit,1));line-height:1.3;}
+body.view-tablet:not(.view-compact) #app #inside-track-text{font-size:calc(18px * var(--name-fit,1));}
+body:not(.view-compact) #app .inside-track-nav{font-size:21px;}
+
+/* Jam history and the two summaries grow with the width of their own panel */
+body:not(.view-compact) #app .hist-panel,body:not(.view-compact) #app .period-panel{container-type:inline-size;}
+body:not(.view-compact) #app .period-panel{flex:4.4;}
+body:not(.view-compact) #app .per-val{font-size:clamp(10px,3.95cqw,15.3px);line-height:1;}
+body:not(.view-compact) #app .per-row-lbl{font-size:clamp(7px,2.5cqw,9.9px);}
+body:not(.view-compact) #app .per-hdr{font-size:clamp(6.5px,2.35cqw,9.5px);}
+body:not(.view-compact) #app .summary-block-title{font-size:clamp(7px,2.45cqw,9.9px);}
+body:not(.view-compact) #app .hist-panel .lbl{font-size:clamp(7.5px,1.45cqw,10.5px);}
+body:not(.view-compact) #app .hist-header-hint{font-size:clamp(7px,1.3cqw,9.5px);}
+body:not(.view-compact) #app #jam-history .jam-num,body:not(.view-compact) #app #jam-history .jam-scores,body:not(.view-compact) #app #jam-history .jam-scorer{font-size:clamp(8.5px,1.8cqw,13px);}
+body:not(.view-compact) #app #jam-history .badge{font-size:clamp(7px,1.5cqw,11px);}
+
+/* The summaries line up with Recent Jam History, from its title down to its last row */
+body:not(.view-compact) #app .period-panel{padding:6px 12px 10px;justify-content:stretch;}
+body:not(.view-compact) #app .summary-split{flex:1;align-items:stretch;min-height:0;}
+body:not(.view-compact) #app .summary-block{display:flex;flex-direction:column;}
+body:not(.view-compact) #app .summary-block-title{display:flex;align-items:center;min-height:17px;margin-bottom:0;}
+body:not(.view-compact) #app .summary-split .per-grid{flex:1;align-content:space-between;row-gap:0;}
+
+/* While connected the badge is just the dot, so the jam clock label stays readable.
+   Connecting, reconnecting and disconnected still show the words. */
+body:not(.view-compact) #app .conn-badge.is-ok{background:none;border-color:transparent;padding:9px;}
+body:not(.view-compact) #app .conn-badge.is-ok .stxt{display:none;}
+
+/* 1080p and up: the clocks, notes and bottom row grow to match */
+@media (min-width:1601px) and (min-height:900px){
+  body:not(.view-compact) #app .topbar,
+  body:not(.view-compact) #app .inside-track,
+  body:not(.view-compact) #app .bottomrow{zoom:1.3;}
+  body:not(.view-compact) #app .tmav-footer{zoom:1.15;}
+  body:not(.view-compact) #app .team-footer{zoom:1.35;}
+  body:not(.view-compact) #app .diff-val{font-size:clamp(34px,min(24cqh,30cqw),128px);}
+}
+
+/* 1440p and larger */
+@media (min-width:2200px) and (min-height:1200px){
+  body:not(.view-compact) #app .topbar,
+  body:not(.view-compact) #app .inside-track,
+  body:not(.view-compact) #app .bottomrow{zoom:1.7;}
+  body:not(.view-compact) #app .tmav-footer{zoom:1.4;}
+  body:not(.view-compact) #app .team-footer{zoom:1.7;}
+}
+
+/* The 1.70 enlargement needs about 840px of height. Shorter windows get less. */
+@media (min-width:1200px) and (max-width:1600px) and (max-height:839px){
+  :root{--baseline-zoom:1.3;}
+}
+@media (min-width:1200px) and (max-width:1600px) and (max-height:780px){
+  :root{--baseline-zoom:1.15;}
+}
+
+/* Short windows: the lineup keeps its room and the bottom row gives some up */
+@media (max-height:780px){
+  body:not(.view-compact) #app .mainrow{flex:1 1 0;}
+  body:not(.view-compact) #app .bottomrow{min-height:0;}
+  body:not(.view-compact) #app .tb-panel{min-height:0;padding:4px 8px;}
+  body:not(.view-compact) #app .inside-track{min-height:0;padding:4px 10px;}
+  body:not(.view-compact) #app .team-badges{min-height:0;padding:0;}
+  body:not(.view-compact) #app .team-header{padding-bottom:2px;}
+  body:not(.view-compact) #app .team-footer{padding-top:3px;}
+  body:not(.view-compact) #app .diff-block,body:not(.view-compact) #app .state-block,body:not(.view-compact) #app .pen-block{padding:3px 0;}
+}
+
+/* Really short windows: two recent jams, no summary */
+@media (max-height:600px){
+  body:not(.view-compact) #app .period-panel,body:not(.view-compact) #app .bottom-vdiv{display:none;}
+  body:not(.view-compact) #app .hist-panel{flex:1;border-radius:14px;}
+  body:not(.view-compact) #app #jam-history > :nth-child(n+3){display:none;}
+  body:not(.view-compact) #app .tb-big,body:not(.view-compact) #app .tb-sm{font-size:30px;}
+  body:not(.view-compact) #app #inside-track-text{font-size:calc(15px * var(--name-fit,1));}
+}
+
+/* Pop-ups grow with the screen too. The widths and heights are divided back out so a
+   card never gets bigger than the window. */
+:root{--pop-zoom:1;}
+@media (min-width:1100px) and (min-height:700px){:root{--pop-zoom:1.12;}}
+@media (min-width:1280px) and (min-height:840px){:root{--pop-zoom:1.3;}}
+@media (min-width:1601px) and (min-height:900px){:root{--pop-zoom:1.55;}}
+@media (min-width:2200px) and (min-height:1200px){:root{--pop-zoom:2;}}
+body .hotkey-modal .hotkey-card{
+  zoom:var(--pop-zoom);
+  max-width:calc(94vw / var(--pop-zoom));
+  max-height:calc(90vh / var(--pop-zoom));
+}
+
+/* Tooltips */
+[data-tip]{cursor:help;}
+[role="button"] [data-tip]{cursor:inherit;}
+#tmav-tip{
+  position:fixed;
+  z-index:10002;
+  max-width:min(calc(340px * var(--pop-zoom)),86vw);
+  padding:8px 12px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:#222c37;
+  color:var(--txt);
+  box-shadow:0 8px 24px rgba(0,0,0,.45);
+  font-size:calc(14px * var(--pop-zoom));
+  font-weight:650;
+  line-height:1.35;
+  text-align:center;
+  pointer-events:none;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .12s;
+}
+#tmav-tip.show{opacity:1;visibility:visible;}
+body.light #tmav-tip{background:#fff;}
+
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🟤</text></svg>">
 </head>
@@ -2349,7 +2546,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
     <div class="cfg-err" id="cfg-err" role="status" aria-live="polite"></div>
     <div class="cfg-footer">
       <span>Another ✨Thin Mintovation✨</span>
-      <span>v1.4.0</span>
+      <span>v1.4.6</span>
     </div>
   </div>
 </div>
@@ -2379,7 +2576,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
       <div class="lbl" style="text-align:center;" id="jclk-lbl">Jam clock</div>
       <div class="tb-big" id="jam-clock">2:00</div>
     </div>
-    <div class="conn-badge remote-only" id="conn-badge">
+    <div class="conn-badge remote-only" id="conn-badge" role="button" tabindex="0" onclick="if(connectionLost)showConfig()" onkeydown="if(connectionLost&&(event.key==='Enter'||event.key===' ')){event.preventDefault();showConfig();}">
       <span class="sdot sdot-conn" id="sdot"></span>
       <span class="stxt" id="stxt">—</span>
     </div>
@@ -2403,7 +2600,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
           <div class="team-name" id="t1-name">—</div>
         </div>
         <div class="team-score-group">
-          <span class="power-jam-bolt bolt-hidden" id="t1-pj-bolt" aria-label="Team 1 power jam">⚡</span>
+          <span class="power-jam-bolt bolt-hidden" id="t1-pj-bolt" aria-label="Team 1 power jam" data-tip="Power jam: this team has the advantage">⚡</span>
           <span class="star star-nil" id="t1-star">★</span>
           <div class="team-score" id="t1-score">0</div>
         </div>
@@ -2474,7 +2671,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
         </div>
       </div>
       <div class="hdiv"></div>
-      <div class="pen-block">
+      <div class="pen-block pen-block-clickable" id="pen-heat-block" data-open-penalty-detail role="button" tabindex="0" aria-label="Open Penalty Detail" title="Open Penalty Detail">
         <div class="lbl center-label">Penalty heat</div>
         <div id="pen-heat"></div>
       </div>
@@ -2490,7 +2687,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
           <div class="team-name" id="t2-name">—</div>
         </div>
         <div class="team-score-group">
-          <span class="power-jam-bolt bolt-hidden" id="t2-pj-bolt" aria-label="Team 2 power jam">⚡</span>
+          <span class="power-jam-bolt bolt-hidden" id="t2-pj-bolt" aria-label="Team 2 power jam" data-tip="Power jam: this team has the advantage">⚡</span>
           <span class="star star-nil" id="t2-star">★</span>
           <div class="team-score" id="t2-score">0</div>
         </div>
@@ -2615,6 +2812,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
   <button class="tmav-touch-btn" type="button" data-tmav-touch="about">About</button>
   <button class="tmav-touch-btn" type="button" data-tmav-touch="history">History</button>
   <button class="tmav-touch-btn" type="button" data-tmav-touch="penalties">Codes</button>
+  <button class="tmav-touch-btn" type="button" data-tmav-touch="officials">Officials</button>
   <button class="tmav-touch-btn" type="button" data-tmav-touch="inside">Inside Track</button>
   <button class="tmav-touch-btn" type="button" data-tmav-touch="mute">Mute</button>
   <button class="tmav-touch-btn" type="button" data-tmav-touch="theme">Theme</button>
@@ -2623,15 +2821,16 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
 <!-- ── FOOTER ── -->
 <div class="tmav-footer">
   <div class="tmav-footer-left">
-    🟤 Thin Mint Announcer's View | v1.4.0
+    🟤 Thin Mint Announcer's View | v1.4.6
   </div>
   <div class="tmav-footer-right">
     <span class="tmav-footer-action"><span class="tmav-keycap">A</span> About</span><span class="tmav-footer-sep">|</span>
     <span class="tmav-footer-action"><span class="tmav-keycap">J</span> Jam History</span><span class="tmav-footer-sep">|</span>
     <span class="tmav-footer-action"><span class="tmav-keycap">P</span> Penalty Codes</span><span class="tmav-footer-sep">|</span>
+    <span class="tmav-footer-action"><span class="tmav-keycap">X</span> Penalties</span><span class="tmav-footer-sep">|</span>
     <span class="tmav-footer-action"><span class="tmav-keycap">O</span> Officials</span><span class="tmav-footer-sep">|</span>
     <span class="tmav-footer-action"><span class="tmav-keycap">T</span> Inside Track</span><span class="tmav-footer-sep">|</span>
-    <span class="tmav-footer-action"><span class="tmav-keycap">D</span> Dark/Light Mode</span>
+    <span class="tmav-footer-action"><span class="tmav-keycap">D</span> Dark/Light</span>
   </div>
 </div>
 
@@ -2674,7 +2873,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
     <div class="hotkey-card-header">
       <div>
         <div class="hotkey-title" id="crg-version-warning-title">⚠️ Unsupported CRG Version</div>
-        <div class="hotkey-subtitle">Thin Mint Announcer’s View v1.4.0 requires CRG ScoreBoard 2025 or newer. Earlier releases do not provide the WebSocket data this view expects.</div>
+        <div class="hotkey-subtitle">Thin Mint Announcer’s View v1.4.6 requires CRG ScoreBoard 2025 or newer. Earlier releases do not provide the WebSocket data this view expects.</div>
       </div>
       <button class="hotkey-close" type="button" data-close-modal aria-label="Close">×</button>
     </div>
@@ -2698,7 +2897,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
   </div>
 </div>
 
-<div class="hotkey-modal" id="modal-about" aria-hidden="true"><div class="hotkey-card" role="dialog" aria-modal="true" aria-labelledby="about-title"><div class="hotkey-card-header"><div><div class="hotkey-title" id="about-title">🟤 Thin Mint Announcer's View</div><div class="hotkey-subtitle">A compact, trackside CRG readout for announcers: clocks, score, lineups, jammer status, penalty heat, jam history, and the quick reference bits you need while the game is moving. Helps announcers to not just call the plays, but tell the story.</div></div><button class="hotkey-close" type="button" data-close-modal aria-label="Close">×</button></div><div class="hotkey-body"><div class="hotkey-grid"><div class="hotkey-mini-card"><span class="hotkey-kbd">A</span><strong>About</strong><div class="hotkey-meta">Shows this help and version screen.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">J</span><strong>Jam History</strong><div class="hotkey-meta">Shows the full saved jam history for the game, separated by period.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">P</span><strong>Penalty Codes</strong><div class="hotkey-meta">Shows the penalty code reference for the active CRG ruleset.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">O</span><strong>Officials</strong><div class="hotkey-meta">Shows the referees and NSOs for the active game, with roles and crew info from CRG.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">D</span><strong>Dark / Light</strong><div class="hotkey-meta">Toggles the announcer view between dark mode and light mode.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">T</span><strong>Inside Track</strong><div class="hotkey-meta">Shows accumulated talking points for halftime and postgame recap.</div></div></div></div>
+<div class="hotkey-modal" id="modal-about" aria-hidden="true"><div class="hotkey-card" role="dialog" aria-modal="true" aria-labelledby="about-title"><div class="hotkey-card-header"><div><div class="hotkey-title" id="about-title">🟤 Thin Mint Announcer's View</div><div class="hotkey-subtitle">A compact, trackside CRG readout for announcers: clocks, score, lineups, jammer status, penalty heat, jam history, and the quick reference bits you need while the game is moving. Helps announcers to not just call the plays, but tell the story.</div></div><button class="hotkey-close" type="button" data-close-modal aria-label="Close">×</button></div><div class="hotkey-body"><div class="hotkey-grid"><div class="hotkey-mini-card"><span class="hotkey-kbd">A</span><strong>About</strong><div class="hotkey-meta">Shows this help and version screen.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">J</span><strong>Jam History</strong><div class="hotkey-meta">Shows the full saved jam history for the game, separated by period.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">P</span><strong>Penalty Codes</strong><div class="hotkey-meta">Shows the penalty code reference for the active CRG ruleset.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">X</span><strong>Penalty Detail</strong><div class="hotkey-meta">Shows every penalty by skater. Clicking the penalty heat panel opens it too.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">O</span><strong>Officials</strong><div class="hotkey-meta">Shows the referees and NSOs for the active game, with roles and crew info from CRG.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">D</span><strong>Dark / Light</strong><div class="hotkey-meta">Toggles the announcer view between dark mode and light mode.</div></div><div class="hotkey-mini-card"><span class="hotkey-kbd">T</span><strong>Inside Track</strong><div class="hotkey-meta">Shows accumulated talking points for halftime and postgame recap.</div></div></div></div>
 <div class="hotkey-section">
   <div class="hotkey-section-title">Inside Track Legend</div>
   <div class="inside-track-legend">
@@ -2708,7 +2907,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
     <div class="legend-item"><span class="legend-emoji">🧊</span><span class="legend-label">Trivia / filler</span></div>
   </div>
 </div>
-<div class="hotkey-footerline about-footerline"><div class="about-dedication">Made with ❤️ and 🛼 in Music City, U.S.A. | For Michi-chan, Muffin Tumble, DJ TJ, Ramona D Flowers, <em>and you</em>—GO TEAM ANNOUNCERS!</div><div class="about-footer-bottom"><span class="about-license">Licensed under <a class="hotkey-link" href="https://www.gnu.org/licenses/gpl-3.0.en.html" target="_blank" rel="noopener">GNU GPL v3.0</a></span><span id="tmav-credit-version">Another ✨Thinmintovation✨ | v1.4.0</span></div></div></div></div></div>
+<div class="hotkey-footerline about-footerline"><div class="about-dedication">Made with ❤️ and 🛼 in Music City, U.S.A. | For Michi-chan, Muffin Tumble, DJ TJ, Ramona D Flowers, <em>and you</em>—GO TEAM ANNOUNCERS!</div><div class="about-footer-bottom"><span class="about-license">Licensed under <a class="hotkey-link" href="https://www.gnu.org/licenses/gpl-3.0.en.html" target="_blank" rel="noopener">GNU GPL v3.0</a></span><span id="tmav-credit-version">Another ✨Thinmintovation✨ | v1.4.6</span></div></div></div></div></div>
 <div class="hotkey-modal" id="modal-history" aria-hidden="true"><div class="hotkey-card" role="dialog" aria-modal="true" aria-labelledby="history-title"><div class="hotkey-card-header"><div><div class="hotkey-title" id="history-title">Jam History</div><div class="hotkey-subtitle" id="history-subtitle">Full game history</div></div><div class="history-header-actions"><button class="history-export-btn history-retrieve-btn" type="button" id="retrieve-missing-btn">Retrieve Missing Data</button><button class="history-export-btn" type="button" id="export-history-btn">Export TXT</button><button class="history-export-btn" type="button" id="export-jammers-btn">Export Jammers</button><button class="history-clear-btn" type="button" id="clear-history-btn">Clear History</button><button class="hotkey-close" type="button" data-close-modal aria-label="Close">×</button></div></div><div class="hotkey-body"><div class="history-retrieve-status" id="retrieve-status" role="status" aria-live="polite" hidden></div><div class="jam-popup-list" id="history-popup-list"></div></div></div></div>
 <div class="hotkey-modal" id="modal-penalties" aria-hidden="true"><div class="hotkey-card" role="dialog" aria-modal="true" aria-labelledby="penalty-title"><div class="hotkey-card-header"><div><div class="hotkey-title" id="penalty-title">Penalty Codes</div><div class="hotkey-subtitle">Quick announcer reference. Ruleset is auto-detected from the active CRG game.</div></div><button class="hotkey-close" type="button" data-close-modal aria-label="Close">×</button></div><div class="hotkey-body"><div class="penalty-tabs" id="penalty-tabs"></div><p class="penalty-note" id="penalty-note"></p><div class="penalty-list" id="penalty-list"></div></div></div></div>
 
@@ -2718,7 +2917,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
 
 
 
-<div class="hotkey-modal" id="modal-penalty-detail" aria-hidden="true"><div class="hotkey-card" role="dialog" aria-modal="true" aria-labelledby="penalty-detail-title"><div class="hotkey-card-header"><div><div class="hotkey-title" id="penalty-detail-title">Penalty Detail</div><div class="hotkey-subtitle">Skater-by-skater penalty history for the active game.</div></div><button class="hotkey-close" type="button" data-close-modal aria-label="Close">×</button></div><div class="hotkey-body"><div class="penalty-detail-toolbar"><div class="penalty-detail-note">Grouped by skater. Skaters at 6 penalties are highlighted with ⚠️.</div></div><div class="penalty-detail-grid" id="penalty-detail-list"><div class="penalty-empty-state">No penalty history available yet.</div></div></div></div></div>
+<div class="hotkey-modal" id="modal-penalty-detail" aria-hidden="true"><div class="hotkey-card" role="dialog" aria-modal="true" aria-labelledby="penalty-detail-title"><div class="hotkey-card-header"><div><div class="hotkey-title" id="penalty-detail-title">Penalty Detail</div><div class="hotkey-subtitle">Skater-by-skater penalty history for the active game.</div></div><button class="hotkey-close" type="button" data-close-modal aria-label="Close">×</button></div><div class="hotkey-body"><div class="penalty-detail-grid" id="penalty-detail-list"><div class="penalty-empty-state">No penalty history available yet.</div></div></div></div></div>
 
 
 <!-- ── v1.3.5 Jammer stats popup ── -->
@@ -2769,12 +2968,7 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
   </div>
 </div></div></div></div></div>
 
-<div class="hotkey-modal" id="modal-debug" aria-hidden="true"><div class="hotkey-card" role="dialog" aria-modal="true" aria-labelledby="debug-title"><div class="hotkey-card-header"><div><div class="hotkey-title" id="debug-title">WebSocket Inspector</div><div class="hotkey-subtitle">Hidden utility for troubleshooting CRG websocket state. It logs incoming state updates and shows common live values.</div></div><button class="hotkey-close" type="button" data-close-modal aria-label="Close">×</button></div><div class="hotkey-body"><div class="debug-note">Watch values show selected current CRG fields. The event log records incoming websocket updates so edge-case transitions can be diagnosed later.</div><div class="debug-watch-grid" id="debug-watch-grid"></div><div class="debug-toolbar"><button class="debug-btn" type="button" id="debug-clear-btn">Clear Log</button><button class="debug-btn" type="button" id="debug-copy-btn">Copy Log</button></div><table class="debug-table"><thead><tr><th>Time</th><th>Field</th><th>Value</th></tr></thead><tbody id="debug-log-body"><tr><td colspan="3" class="debug-value">No debug events yet.</td></tr></tbody></table></div></div></div>
-
-<div id="disc">
-  <p>Connection lost — reconnecting…</p>
-  <button onclick="showConfig()">Reconnect CRG</button>
-</div>
+<div class="hotkey-modal" id="modal-debug" aria-hidden="true"><div class="hotkey-card" role="dialog" aria-modal="true" aria-labelledby="debug-title"><div class="hotkey-card-header"><div><div class="hotkey-title" id="debug-title">WebSocket Inspector</div><div class="hotkey-subtitle">Hidden utility for troubleshooting CRG websocket state. It logs incoming state updates and shows common live values.</div></div><button class="hotkey-close" type="button" data-close-modal aria-label="Close">×</button></div><div class="hotkey-body"><div class="debug-note">Watch values show selected current CRG fields. The event log records incoming websocket updates so edge-case transitions can be diagnosed later.</div><div id="debug-errors"></div><div class="debug-watch-grid" id="debug-watch-grid"></div><div class="debug-penalty-props" id="debug-penalty-props"></div><div class="debug-toolbar"><button class="debug-btn" type="button" id="debug-clear-btn">Clear Log</button><button class="debug-btn" type="button" id="debug-copy-btn">Copy Log</button></div><table class="debug-table"><thead><tr><th>Time</th><th>Field</th><th>Value</th></tr></thead><tbody id="debug-log-body"><tr><td colspan="3" class="debug-value">No debug events yet.</td></tr></tbody></table></div></div></div>
 
 <script>
 'use strict';
@@ -2783,11 +2977,11 @@ body.light .skater-jam-entry.sj-hi{background:rgba(15,34,48,.045);}
 // 🎨 Theme handling
 // ─────────────────────────────────────────────
 // Keeps dark/light mode simple and persistent without affecting live CRG data.
-function setTheme(mode) {
+function setTheme(mode, remember = true) {
   const next = mode === 'light' ? 'light' : 'dark';
   document.body.classList.toggle('light', next === 'light');
   document.body.classList.toggle('dark', next === 'dark');
-  try { localStorage.setItem('tm-announcer-theme', next); } catch (_) {}
+  if (remember) { try { localStorage.setItem('tm-announcer-theme', next); } catch (_) {} }
 }
 
 function toggleTheme() {
@@ -2815,6 +3009,17 @@ function toggleTheme() {
 let S = {};           // flat state: full CRG path → string value
 let ws = null;
 let reconnTimer = null;
+let reconnAttempts = 0;
+let connectTimer = null;      // gives up on a connection attempt that never answers
+let heartbeatTimer = null;
+let lastMessageAt = 0;
+let sawPong = false;          // only trust the stale-connection check once CRG has answered a ping
+let connTarget = null;        // host/port of the board we last reached, used for automatic reconnects
+let connectionLost = false;   // the board on screen is the last known state, not live
+let awaitingSnapshot = true;  // CRG sends its whole state after each connect; true until that lands
+let liveJamKey = '';          // game + period + jam currently running, so a reconnect can tell if it is the same jam
+let missingJamCount = 0;      // finished jams CRG has that we don't
+let tmavErrors = [];          // shown in the WebSocket inspector (W)
 let jamHistory = [];
 window.tmavJamHistory = jamHistory;
 let localBoxTimes = {};  // key: 't_pos' → remaining ms, used when CRG doesn't send PenaltyTime
@@ -2839,7 +3044,6 @@ let currentJamPowerJamKillState = {                 // tracks whether a power ja
 };
 let currentJamStarPassTo = {1: '', 2: ''};        // records star pass receiver names for jam history
 let trackedPeriod = 1;             // period currently shown in the Period Summary panel
-let periodPenaltyBaselines = {1:{1:0,2:0}, 2:{1:0,2:0}}; // subtracts cumulative CRG counts at period starts
 let periodTeamTimeoutsUsed = {1:0, 2:0}; // team timeouts used in the currently tracked period
 let postTimeoutLineup = false;        // true after a timeout ends until the next jam starts
 let postTimeoutLineupStartedAt = 0;   // local timestamp for the post-timeout lineup countdown
@@ -2852,22 +3056,20 @@ let lastTimeoutHistoryKey = '';         // prevents duplicate timeout/OR rows fr
 let activeTimeoutHistorySig = '';       // allows multiple timeout/OR rows in the same inter-jam break
 let activeOfficialReviewSeq = 0;        // timeout-history seq for the OR currently being reviewed
 let prevOfficialReviewActive = false;   // transition detector so retained ORs can be marked after resolution
-let activeOfficialReviewSnapshot = null; // state snapshot captured when an official review begins
-let pendingOfficialReviewOutcome = null; // resolved OR waiting to be summarized before the next jam starts
-window.tmavOfficialReviewInsights = window.tmavOfficialReviewInsights || [];
 let lastGameSignature = localStorage.getItem('tm-announcer-game-signature') || '';
 let newGameCleared = false;
 let newGamePromptPending = false;
 let newGamePromptSignature = '';
 let newGameIgnoredSignature = sessionStorage.getItem('tmav-new-game-ignore-signature') || '';
 let newGameLastPromptAt = 0;
+let newGameKept = false;   // "Keep Current History" holds until the scoreboard leaves its start-of-game state
 let lastFreshCandidateSignature = '';
 let gameStateSaveTimer = null;
 // ─────────────────────────────────────────────
 // 💾 Storage keys and durable limits
 // ─────────────────────────────────────────────
 // Keep enough history for context, but cap arrays so a long tournament day does not grow forever.
-const MAX_HIST = 60;
+const MAX_HIST = 300;   // jams plus timeouts; far more than any real game, so nothing drops mid-game
 const CG = 'ScoreBoard.CurrentGame.';
 const JAM_HISTORY_KEY = 'tm-announcer-jam-history';
 const GAME_STATE_KEY = 'tmav.gameState.v1';
@@ -2893,6 +3095,10 @@ const DEBUG_WATCH_KEYS = [
 ];
 const DEBUG_LOG_LIMIT = 250;
 let wsDebugLog = [];
+// Discovery aid: the distinct property names CRG actually sends under
+// Skater(*).Penalty(*), with a sample value. Lets us verify the real field
+// names during a test game instead of guessing them.
+let wsPenaltyPropsSeen = {};
 
 let crgReleaseVersion = '';
 let tmavCompatMode = 'detecting';
@@ -2969,7 +3175,7 @@ function currentGameStateSnapshot() {
     currentJamPowerJamKillState: cacheSafeClone(currentJamPowerJamKillState, {1:{active:false,segmentStartAt:0,segmentStartScore:0,durationMs:0,points:0},2:{active:false,segmentStartAt:0,segmentStartScore:0,durationMs:0,points:0}}),
     currentJamStarPassTo: cacheSafeClone(currentJamStarPassTo, {1:'',2:''}),
     trackedPeriod,
-    periodPenaltyBaselines: cacheSafeClone(periodPenaltyBaselines, {1:{1:0,2:0},2:{1:0,2:0}}),
+    liveJamKey,
     periodTeamTimeoutsUsed: cacheSafeClone(periodTeamTimeoutsUsed, {1:0,2:0}),
     postTimeoutLineup,
     postTimeoutLineupStartedAt,
@@ -2982,10 +3188,7 @@ function currentGameStateSnapshot() {
     activeTimeoutHistorySig,
     activeOfficialReviewSeq,
     prevOfficialReviewActive,
-    insideTrackhistory: Array.isArray(window.tmavInsideTrackhistory) ? window.tmavInsideTrackhistory.slice(0, 250) : (Array.isArray(window.tmavPendingInsideTrackhistory) ? window.tmavPendingInsideTrackhistory.slice(0, 250) : []),
-    officialReviewInsights: Array.isArray(window.tmavOfficialReviewInsights) ? window.tmavOfficialReviewInsights.slice(0, 12) : [],
-    activeOfficialReviewSnapshot,
-    pendingOfficialReviewOutcome
+    insideTrackhistory: Array.isArray(window.tmavInsideTrackhistory) ? window.tmavInsideTrackhistory.slice(0, 250) : (Array.isArray(window.tmavPendingInsideTrackhistory) ? window.tmavPendingInsideTrackhistory.slice(0, 250) : [])
   };
 }
 
@@ -3002,12 +3205,23 @@ function saveGameStateNow() {
 }
 
 function scheduleGameStateSave() {
-  if (gameStateSaveTimer) clearTimeout(gameStateSaveTimer);
+  // Leave a pending save alone. Restarting the timer let steady clock updates postpone it forever.
+  if (gameStateSaveTimer) return;
   gameStateSaveTimer = setTimeout(() => {
     gameStateSaveTimer = null;
     saveGameStateNow();
   }, 650);
 }
+
+// Tablets can drop a background tab without warning, so write anything pending on the way out.
+function flushGameStateSave() {
+  if (!gameStateSaveTimer) return;
+  clearTimeout(gameStateSaveTimer);
+  gameStateSaveTimer = null;
+  saveGameStateNow();
+}
+window.addEventListener('pagehide', flushGameStateSave);
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushGameStateSave(); });
 window.tmavScheduleGameStateSave = scheduleGameStateSave;
 window.tmavSaveGameStateNow = saveGameStateNow;
 
@@ -3045,7 +3259,7 @@ function restoreGameState(saved) {
   currentJamPowerJamKillState = cacheSafeClone(saved.currentJamPowerJamKillState, {1:{active:false,segmentStartAt:0,segmentStartScore:0,durationMs:0,points:0},2:{active:false,segmentStartAt:0,segmentStartScore:0,durationMs:0,points:0}});
   currentJamStarPassTo = cacheSafeClone(saved.currentJamStarPassTo, {1:'',2:''});
   trackedPeriod = Number(saved.trackedPeriod) || 1;
-  periodPenaltyBaselines = cacheSafeClone(saved.periodPenaltyBaselines, {1:{1:0,2:0},2:{1:0,2:0}});
+  liveJamKey = String(saved.liveJamKey || '');
   periodTeamTimeoutsUsed = cacheSafeClone(saved.periodTeamTimeoutsUsed, {1:0,2:0});
   postTimeoutLineup = !!saved.postTimeoutLineup;
   postTimeoutLineupStartedAt = Number(saved.postTimeoutLineupStartedAt) || 0;
@@ -3060,9 +3274,6 @@ function restoreGameState(saved) {
   prevOfficialReviewActive = !!saved.prevOfficialReviewActive;
   lastGameSignature = saved.lastGameSignature || saved.signature || lastGameSignature || '';
   if (Array.isArray(saved.insideTrackhistory)) window.tmavPendingInsideTrackhistory = saved.insideTrackhistory.slice(0, 250);
-  if (Array.isArray(saved.officialReviewInsights)) window.tmavOfficialReviewInsights = saved.officialReviewInsights.slice(0, 12);
-  activeOfficialReviewSnapshot = saved.activeOfficialReviewSnapshot || null;
-  pendingOfficialReviewOutcome = saved.pendingOfficialReviewOutcome || null;
   if (!saved.gamePowerJams || !saved.gameStarPasses) rebuildGameSummaryStatsFromHistory();
   return true;
 }
@@ -3094,6 +3305,7 @@ function loadJamHistory() {
 // ─────────────────────────────────────────────
 // Used when starting a fresh game or clearing cached context between test runs.
 function clearInsideTrackHistory() {
+  if (typeof window.tmavResetInsideTrackMemory === 'function') window.tmavResetInsideTrackMemory();
   if (Array.isArray(window.tmavInsideTrackhistory)) window.tmavInsideTrackhistory.length = 0;
   if (window.tmavInsideTrackhistorySeen && typeof window.tmavInsideTrackhistorySeen.clear === 'function') window.tmavInsideTrackhistorySeen.clear();
   if (typeof window.tmavRenderInsideTrackhistory === 'function') window.tmavRenderInsideTrackhistory();
@@ -3119,6 +3331,7 @@ function clearAllGameHistories(reason = 'manual') {
   clearInsideTrackHistory();
   localBoxTimes = {};
   prevBoxState = {};
+  missingJamCount = 0;
   wsDebugLog = [];
   newGameCleared = reason === 'new-game';
   try { localStorage.removeItem(GAME_STATE_KEY); } catch (_) {}
@@ -3129,17 +3342,10 @@ window.tmavClearAllGameHistories = clearAllGameHistories;
 // ─────────────────────────────────────────────
 // 📋 Period summary and timeout bookkeeping
 // ─────────────────────────────────────────────
-// CRG penalty counts are cumulative, so period summaries subtract the captured baseline.
+// CRG's Period(n).TeamXPenaltyCount already covers only that period, so use it as is.
 function rawPeriodPenaltyCount(period, team) {
   const direct = vn(`Period(${period}).Team${team}PenaltyCount`, null);
   return direct === null ? 0 : direct;
-}
-
-function capturePeriodPenaltyBaseline(period) {
-  const p = Number(period || 1);
-  if (!periodPenaltyBaselines[p]) periodPenaltyBaselines[p] = {1:0, 2:0};
-  periodPenaltyBaselines[p][1] = rawPeriodPenaltyCount(p, 1);
-  periodPenaltyBaselines[p][2] = rawPeriodPenaltyCount(p, 2);
 }
 
 function timeoutOwnerTeam() {
@@ -3196,7 +3402,6 @@ function resetPeriodSummaryStats(p, clearHistory = false) {
   currentJamStarPassTo = {1: '', 2: ''};
   resetJamLapState();
   trackedPeriod = p;
-  capturePeriodPenaltyBaseline(p);
   periodTeamTimeoutsUsed = {1:0, 2:0};
   prevTeamTimeoutOwner = 0;
   if (clearHistory) {
@@ -3223,37 +3428,28 @@ function shouldAdvanceSummaryPeriod(curPeriod, upcomingJam, nowInJam) {
 }
 
 function gameSignature() {
-  // Prefer a real game id, if CRG gives us one.
+  // CRG keeps the real game id under CurrentGame.Game; CurrentGame.Id is always blank.
   // Team names are the fallback so reconnects do not trash history.
   const explicit =
+    v('Game','') ||
     v('Id','') ||
     v('UUID','') ||
     v('GameId','') ||
     v('GameUUID','') ||
     v('CurrentGameId','');
-  if (explicit) return `id:${explicit}`;
+  return explicit ? `id:${explicit}` : teamNamesSignature();
+}
 
+function teamNamesSignature() {
   const t1 = v('Team(1).TeamName') || v('Team(1).FullName') || v('Team(1).Name', '');
   const t2 = v('Team(2).TeamName') || v('Team(2).FullName') || v('Team(2).Name', '');
   return `teams:${t1}|${t2}`;
 }
 
+// Only finished jams count as "history from another game". Box flags, pregame timeouts and
+// our own autosave all exist before the first whistle and used to trigger the prompt.
 function hasSavedGameMemory() {
-  const historyLen = (Array.isArray(window.tmavInsideTrackhistory) ? window.tmavInsideTrackhistory.length : 0)
-    + (Array.isArray(window.tmavPendingInsideTrackhistory) ? window.tmavPendingInsideTrackhistory.length : 0);
-  const summaryMemory = (gamePowerJams && ((gamePowerJams[1] || 0) + (gamePowerJams[2] || 0) > 0))
-    || (gameStarPasses && ((gameStarPasses[1] || 0) + (gameStarPasses[2] || 0) > 0))
-    || Object.keys(localBoxTimes || {}).length > 0
-    || Object.keys(prevBoxState || {}).length > 0;
-
-  let cachedMemory = false;
-  try {
-    const rawState = localStorage.getItem(GAME_STATE_KEY);
-    const rawHist = localStorage.getItem(JAM_HISTORY_KEY);
-    cachedMemory = !!(rawState && rawState.length > 40) || !!(rawHist && rawHist !== '[]');
-  } catch (_) {}
-
-  return jamHistory.length > 0 || historyLen > 0 || summaryMemory || cachedMemory;
+  return jamHistory.some(j => j && j.type !== 'timeout');
 }
 
 // ─────────────────────────────────────────────
@@ -3295,26 +3491,17 @@ function newGameFreshState() {
   const s1 = vn('Team(1).Score', 0);
   const s2 = vn('Team(2).Score', 0);
   const inJam = vb('InJam');
-  const inLineup = vb('InLineup');
   const inTimeout = vb('InTimeout');
-  const stateText = String(v('State', '') || '').toLowerCase();
-  const periodSeconds = parseClockSeconds(v('Clock(Period).Time', ''));
-  const lineupSeconds = parseClockSeconds(v('Clock(Lineup).Time', ''));
 
   const scoreReset = s1 === 0 && s2 === 0;
   const periodReset = p <= 1;
   const jamReset = !Number.isFinite(jamNo) || jamNo <= 1;
-  const clockLooksReset = !Number.isFinite(periodSeconds) || periodSeconds >= (29 * 60 + 30);
-  const stateLooksFresh = inLineup || stateText.includes('lineup') || stateText.includes('pregame') || stateText.includes('pre-game') || stateText.includes('between') || stateText.includes('intermission');
   const notActivelyPlaying = !inJam && !inTimeout;
 
   // This is intentionally a confidence warning, not proof. It should appear any time
   // the live CRG state plausibly returns to a start-of-game shape while local history exists.
-  return periodReset && scoreReset && notActivelyPlaying && (
-    jamReset ||
-    (clockLooksReset && stateLooksFresh) ||
-    (clockLooksReset && Number.isFinite(lineupSeconds))
-  );
+  // Jam 1 must still be ahead of us. A quick 0–0 first jam otherwise looks like a reset.
+  return periodReset && scoreReset && notActivelyPlaying && jamReset;
 }
 
 function closeNewGamePrompt() {
@@ -3366,9 +3553,10 @@ function handleNewGamePromptAction(action) {
     if (sig) lastGameSignature = sig;
     scheduleGameStateSave();
   } else {
-    // Keep Current History only dismisses this prompt. It does not suppress future
-    // fresh-game warnings after the scoreboard leaves and returns to a start state.
+    // Keep Current History holds while the scoreboard sits in this start state. It does not
+    // suppress future warnings after the scoreboard leaves and returns to a start state.
     if (sig) lastGameSignature = sig;
+    newGameKept = true;
     lastFreshCandidateSignature = '';
     scheduleGameStateSave();
   }
@@ -3380,6 +3568,9 @@ function maybeClearHistoryForNewGame() {
   const sig = gameSignature();
   if (!sig || sig === 'teams:|') return;
 
+  // Builds before 1.4.2 remembered games by team names. Same names means the same game, so switch over quietly.
+  if (sig.startsWith('id:') && lastGameSignature === teamNamesSignature()) lastGameSignature = sig;
+
   const looksFresh = newGameFreshState();
   const signatureChanged = lastGameSignature && sig !== lastGameSignature;
   const hasHistory = hasSavedGameMemory();
@@ -3389,7 +3580,17 @@ function maybeClearHistoryForNewGame() {
   // should not permanently hide a future fresh-game warning once CRG moves away and comes back.
   if (sig === newGameIgnoredSignature) return;
 
-  if (hasHistory && !newGameCleared && (signatureChanged || looksFresh)) {
+  if (!looksFresh) newGameKept = false;
+
+  // A different game with no saved jams has nothing worth asking about. Drop the leftovers quietly.
+  if (signatureChanged && !hasHistory) {
+    clearAllGameHistories('new-game');
+    lastGameSignature = sig;
+    try { localStorage.setItem('tm-announcer-game-signature', sig); } catch (_) {}
+    return;
+  }
+
+  if (hasHistory && !newGameCleared && (signatureChanged || (looksFresh && !newGameKept))) {
     const freshSig = `${sig}|fresh:${looksFresh ? '1' : '0'}|p:${vn('CurrentPeriodNumber',1)}|j:${liveJamNumberGuess()}|s:${vn('Team(1).Score',0)}-${vn('Team(2).Score',0)}`;
     if (!newGamePromptPending && (freshSig !== lastFreshCandidateSignature || (now - newGameLastPromptAt) > 15000)) {
       lastFreshCandidateSignature = freshSig;
@@ -3479,7 +3680,7 @@ function activeBoxTrip(t, pos) {
     if (!tripNum && !tripName && !genericCurrent) genericCurrent = trip;
   }
 
-  if (fldgb(t, pos, 'PenaltyBox') || vb(`Team(${t}).Position(${pos}).PenaltyBox`)) {
+  if (positionBoxed(t, pos)) {
     return genericCurrent || { sym: '', time: localBoxTimes[`${t}_${pos}`] || 30000 };
   }
 
@@ -3488,8 +3689,7 @@ function activeBoxTrip(t, pos) {
 
 function currentJammerBoxed(t) {
   return activeBoxTrip(t, 'Jammer') !== null ||
-         fldgb(t, 'Jammer', 'PenaltyBox') ||
-         vb(`Team(${t}).Position(Jammer).PenaltyBox`);
+         positionBoxed(t, 'Jammer');
 }
 
 function livePowerJamTeamFromBoxes() {
@@ -3620,9 +3820,11 @@ function fldg(t, pos, prop, fb) {
   }
   return bestVal;
 }
-function fldgb(t, pos, prop) {
-  const val = fldg(t, pos, prop, 'false').toLowerCase();
-  return val === 'true' || val === '1';
+// The position's own flag is live. A jam's Fielding flag can stay true after the skater
+// is released, so it only gets a say when CRG hasn't sent the live one.
+function positionBoxed(t, pos) {
+  const live = S[`${CG}Team(${t}).Position(${pos}).PenaltyBox`];
+  return boolLike(live ?? fldg(t, pos, 'PenaltyBox', ''));
 }
 function fmtMs(ms) {
   const s = Math.max(0, Math.round((parseInt(ms) || 0) / 1000));
@@ -3775,6 +3977,12 @@ function renderClock() {
   }
 
   setPanel('', stateLabel || 'Game State', '—');
+}
+
+// Is the star pass part of the lineup on screen right now? CRG leaves StarPass on until the next jam
+// starts, but its positions move on to the next lineup the moment a jam ends. Only swap mid-jam.
+function lineupHasStarPass(t) {
+  return vb('InJam') && vb(`Team(${t}).StarPass`);
 }
 
 // lead/star pass star
@@ -4012,11 +4220,11 @@ function tripHtml(t) {
   const color = sp ? 'var(--sp-c)' : lead ? 'var(--lead-c)' : 'var(--txt2)';
 
   if (!st.shown || st.lap < 1) {
-    return `<span style="font-size:10px;font-weight:700;white-space:nowrap;color:var(--txt2)">NI</span>`;
+    return `<span class="jam-lap" style="font-weight:700;color:var(--txt2)">NI</span>`;
   }
 
   const pointLabel = st.points && st.points > 0 ? ` · +${st.points}` : '';
-  return `<span style="font-size:10px;font-weight:400;white-space:nowrap;color:${color}">L${st.lap}${pointLabel}</span>`;
+  return `<span class="jam-lap" style="color:${color}">L${st.lap}${pointLabel}</span>`;
 }
 
 
@@ -4071,101 +4279,62 @@ function jammerPointsBadgeHtml(name) {
   if (!Number.isFinite(points) || points <= 0) return '';
 
   const medal = rankedJammerMedal(clean, totals, completedJamNumberCount());
-  return `<span class="jammer-score-badge">${String(points)}${medal ? ' ' + medal : ''}</span>`;
+  const place = { '🥇':'most', '🥈':'second most', '🥉':'third most' }[medal];
+  const tipText = `${points} ${points === 1 ? 'point' : 'points'} this game${place ? `, ${place} of any jammer` : ''}`;
+  return `<span class="jammer-score-badge" data-tip="${tipText}">${String(points)}${medal ? ' ' + medal : ''}</span>`;
 }
 
-function tmavLineupPenaltyCount(name, number, teamNumber, position) {
-  const cleanName = String(name || '').replace(/⚠️/g, '').trim();
-  const cleanNameLower = cleanName.toLowerCase();
-  const cleanNumber = String(number || '').replace('#', '').trim();
+// Resolve which roster Skater(id) is fielded in a given slot. CRG relates the
+// fielded number to a roster skater, so we match on RosterNumber first and fall
+// back to name. This is a roster lookup, not penalty-record merging — the
+// penalties themselves stay keyed by CRG skater id + penalty id downstream.
+function crgSkaterIdByNumber(teamNumber, number, name) {
   const t = Number(teamNumber || 0);
-  const pos = String(position || '').trim();
-  let best = 0;
-
-  function consider(value) {
-    const n = Number(value);
-    if (Number.isFinite(n) && n > best) best = n;
+  if (!t) return '';
+  const numClean = String(number || '').replace('#', '').trim();
+  const nameClean = String(name || '').replace(/⚠️/g, '').trim().toLowerCase();
+  const pfx = `${CG}Team(${t}).Skater(`;
+  const ids = new Set();
+  for (const k of Object.keys(S)) {
+    if (k.startsWith(pfx)) ids.add(k.slice(pfx.length).split(')')[0]);
   }
-
-  // Fast path: some CRG payloads expose penalty totals directly on the currently fielded position.
-  if (t && pos) {
-    [
-      `Team(${t}).Position(${pos}).PenaltyCount`,
-      `Team(${t}).Position(${pos}).Penalties`,
-      `Team(${t}).Position(${pos}).PenaltyTotal`,
-      `Team(${t}).Position(${pos}).TotalPenalties`,
-      `Team(${t}).Fielding(${pos}).PenaltyCount`,
-      `Team(${t}).Fielding(${pos}).Penalties`,
-      `Team(${t}).Fielding(${pos}).PenaltyTotal`,
-      `Team(${t}).Fielding(${pos}).TotalPenalties`
-    ].forEach(k => consider(v(k, '')));
-  }
-
-  // Detail path: use the same penalty collector that powers the X popup.
-  try {
-    if (typeof window.tmavCollectPenaltyDetails === 'function') {
-      const details = window.tmavCollectPenaltyDetails() || [];
-      for (const row of details) {
-        const rowTeam = String(row.team || '').toLowerCase();
-        const rowNum = String(row.number || '').replace('#', '').trim();
-        const rowName = String(row.name || '').replace(/⚠️/g, '').trim().toLowerCase();
-        const teamMatch = !t || !rowTeam || rowTeam === `t${t}` || rowTeam === String(t);
-        const numberMatch = cleanNumber && rowNum && rowNum === cleanNumber;
-        const nameMatch = rowName && rowName === cleanNameLower;
-        if (teamMatch && (numberMatch || nameMatch)) {
-          const count = Array.isArray(row.codes) ? row.codes.length : Number(row.count || row.penaltyCount || row.total || 0);
-          consider(count);
-        }
-      }
+  if (numClean) {
+    for (const id of ids) {
+      const rn = String(v(`Team(${t}).Skater(${id}).RosterNumber`, '') || v(`Team(${t}).Skater(${id}).Number`, '') || '').replace('#', '').trim();
+      if (rn && rn === numClean) return id;
     }
-  } catch(e) {}
+  }
+  if (nameClean) {
+    for (const id of ids) {
+      const nm = String(v(`Team(${t}).Skater(${id}).Name`, '') || '').trim().toLowerCase();
+      if (nm && nm === nameClean) return id;
+    }
+  }
+  return '';
+}
 
-  // Last-resort CRG scan: find matching skater ids by number/name, then count direct
-  // PenaltyCount fields and individual Penalty(*) entries. This is intentionally broad
-  // because CRG channel names vary by build and transport.
-  try {
-    const stateObj = (typeof S === 'object' && S) ? S : {};
-    const prefix = typeof CG === 'string' ? CG : '';
-    const teamFrag = t ? `Team(${t})` : 'Team(';
-    const skaterIds = new Set();
+// Authoritative per-skater penalty total, straight from CRG's PenaltyCount.
+function tmavSkaterPenaltyCount(teamNumber, number, name) {
+  const t = Number(teamNumber || 0);
+  if (!t) return 0;
+  const id = crgSkaterIdByNumber(t, number, name);
+  if (!id) return 0;
+  const n = vn(`Team(${t}).Skater(${id}).PenaltyCount`, 0);
+  return Number.isFinite(n) ? n : 0;
+}
+window.tmavSkaterPenaltyCount = tmavSkaterPenaltyCount;
 
-    Object.keys(stateObj).forEach(key => {
-      if (prefix && !key.startsWith(prefix)) return;
-      if (!key.includes(teamFrag) || !key.includes('.Skater(')) return;
-      const m = key.match(/Team\((\d+)\)\.Skater\(([^)]+)\)\.([^.]*)$/);
-      if (!m) return;
-      if (t && Number(m[1]) !== t) return;
-      const prop = String(m[3] || '').toLowerCase();
-      const val = String(stateObj[key] ?? '').replace(/⚠️/g, '').trim();
-      if (!val) return;
-      const numberHit = cleanNumber && /(rosternumber|skaternumber|number|num)$/i.test(prop) && val.replace('#','') === cleanNumber;
-      const nameHit = cleanNameLower && /(name|skatername|playername)$/i.test(prop) && val.toLowerCase() === cleanNameLower;
-      if (numberHit || nameHit) skaterIds.add(m[2]);
-    });
-
-    skaterIds.forEach(id => {
-      const baseNeedle = t ? `Team(${t}).Skater(${id})` : `.Skater(${id})`;
-      const seenPenaltyIds = new Set();
-      Object.keys(stateObj).forEach(key => {
-        if (prefix && !key.startsWith(prefix)) return;
-        if (!key.includes(baseNeedle)) return;
-        const low = key.toLowerCase();
-        if (/(penaltycount|penalties|penaltytotal|totalpenalties)$/.test(low)) consider(stateObj[key]);
-        const pm = key.match(/\.Penalty\(([^)]+)\)/);
-        if (pm) seenPenaltyIds.add(pm[1]);
-      });
-      consider(seenPenaltyIds.size);
-    });
-  } catch(e) {}
-
-  return best;
+// The lineup ⚠️ marker asks that same authoritative source. Position is accepted
+// for call-site compatibility but no longer needed to find the count.
+function tmavLineupPenaltyCount(name, number, teamNumber, position) {
+  return tmavSkaterPenaltyCount(teamNumber, number, name);
 }
 
 function skaterPenaltyWarningHtml(name, number, teamNumber, position) {
   if (!String(name || '').replace(/⚠️/g, '').trim() || String(name || '').trim() === '—') return '';
   const count = tmavLineupPenaltyCount(name, number, teamNumber, position);
   return count >= 6
-    ? '<span class="skater-penalty-warn" title="6 penalties — one away from foul out">⚠️</span>'
+    ? '<span class="skater-penalty-warn" data-tip="' + (count > 6 ? `${count} penalties` : '6 penalties, one away from fouling out') + '">⚠️</span>'
     : '';
 }
 
@@ -4315,7 +4484,7 @@ function updateJamLapState() {
 
 // penalty-code tooltip helpers
 const TMAV_BOX_PENALTY_LOOKUP = {
-  // WFTDA / MRDA / JRDA flat-track shorthand
+  // WFTDA / IORDA / JRDA flat-track shorthand
   A:'High Block',
   B:'Back Block',
   L:'Low Block',
@@ -4487,16 +4656,15 @@ function penHeatHtml() {
     `<div class="pen-row">
       <span class="pen-num ${h.cnt >= 7 ? 'pen-danger' : h.cnt >= 6 ? 'pen-danger' : 'pen-warn'}">${h.cnt >= 7 ? 'X' : h.cnt}</span>
       <span class="pen-team">T${h.t}</span>
-      <span class="pen-name">#${h.num} ${h.name}</span>
+      <span class="pen-name">#${escHtml(h.num)} ${escHtml(h.name)}</span>
     </div>`
   ).join('');
 }
 
 // jam history
 
-function timeoutHistoryTypeAndLabel() {
-  const owner = v('TimeoutOwner', '');
-  const isOR = vb('OfficialReview');
+function timeoutHistoryTypeAndLabel(owner = v('TimeoutOwner', ''), isOR = vb('OfficialReview')) {
+  owner = String(owner || '').trim();
   const t1 = owner.endsWith('_1') || owner === '1';
   const t2 = owner.endsWith('_2') || owner === '2';
 
@@ -4508,7 +4676,74 @@ function timeoutHistoryTypeAndLabel() {
 
   if (t1) return { kind: 'timeout', team: 1, label: 'T1 Timeout', badge: 'T1 TO', cls: 'b-timeout' };
   if (t2) return { kind: 'timeout', team: 2, label: 'T2 Timeout', badge: 'T2 TO', cls: 'b-timeout' };
+  // The NSO usually hits Timeout first and picks the type a moment later.
+  if (!owner) return { kind: 'timeout', team: 0, label: 'Timeout', badge: 'TO', cls: 'b-timeout' };
   return { kind: 'timeout', team: 0, label: 'Official Timeout', badge: 'OFF TO', cls: 'b-timeout' };
+}
+
+// CRG gives every timeout its own id, and keeps that id when the type is picked or corrected.
+function currentTimeoutId() {
+  const id = String(v('CurrentTimeout', '') || '').trim();
+  return id === 'noTimeout' ? '' : id;
+}
+
+function setTimeoutRowType(row, info) {
+  if (row.kind === info.kind && row.team === info.team && row.label === info.label) return false;
+  Object.assign(row, { kind: info.kind, team: info.team, label: info.label, badge: info.badge, cls: info.cls });
+  if (info.kind === 'or') {
+    activeOfficialReviewSeq = row.seq;
+    row.orRemainingAtStart = info.team ? vn(`Team(${info.team}).OfficialReviews`, 0) : 0;
+  } else {
+    row.retained = false;
+    if (activeOfficialReviewSeq === row.seq) activeOfficialReviewSeq = 0;
+  }
+  return true;
+}
+
+// One row per timeout. Hitting Timeout and then the type updates the row instead of adding another.
+function trackActiveTimeout(info, sig) {
+  const id = currentTimeoutId();
+  const latest = jamHistory[0] && jamHistory[0].type === 'timeout' ? jamHistory[0] : null;
+  let row = id ? jamHistory.find(j => j && j.type === 'timeout' && j.timeoutId === id) : null;
+
+  // The same stoppage, logged before we had its id.
+  if (!row && id && latest && !latest.timeoutId && activeTimeoutHistorySig) row = latest;
+  // No ids in this feed at all: an untyped timeout that gains a type is still the same timeout.
+  if (!row && !id && latest && activeTimeoutHistorySig && latest.label === 'Timeout') row = latest;
+
+  if (row) {
+    let changed = setTimeoutRowType(row, info);
+    if (id && row.timeoutId !== id) { row.timeoutId = id; row.game = gameSignature(); changed = true; }
+    if (changed) saveJamHistory();
+  } else if (id || sig !== activeTimeoutHistorySig) {
+    captureTimeoutHistoryRow();
+  }
+  activeTimeoutHistorySig = sig;
+}
+
+// Follow CRG's own list of timeouts, so a type fixed later, a retained review or an undone
+// timeout is right in our history as well.
+function syncTimeoutsWithCrg() {
+  const sig = gameSignature();
+  let changed = false;
+
+  jamHistory = jamHistory.filter(row => {
+    if (!row || row.type !== 'timeout' || !row.timeoutId || row.game !== sig) return true;
+    const base = [row.p, 1, 2, 3].map(p => `Period(${p}).Timeout(${row.timeoutId}).`).find(b => `${CG}${b}Owner` in S);
+    if (!base) {
+      if (!row.inCrg) return true;
+      changed = true;   // it was there before, so the scoreboard operator took it back
+      return false;
+    }
+
+    if (!row.inCrg) { row.inCrg = true; changed = true; }
+    if (setTimeoutRowType(row, timeoutHistoryTypeAndLabel(v(base + 'Owner', ''), vb(base + 'Review')))) changed = true;
+    const retained = row.kind === 'or' && vb(base + 'RetainedReview');
+    if (row.retained !== retained) { row.retained = retained; changed = true; }
+    return true;
+  });
+
+  if (changed) saveJamHistory();
 }
 
 function timeoutHistorySignature(info) {
@@ -4523,7 +4758,7 @@ function markOfficialReviewRetainedIfResolved() {
   if (!activeOfficialReviewSeq) return;
   const row = jamHistory.find(j => j && j.type === 'timeout' && j.kind === 'or' && j.seq === activeOfficialReviewSeq);
   activeOfficialReviewSeq = 0;
-  if (!row || !row.team) return;
+  if (!row || !row.team || row.inCrg) return;   // CRG says outright whether a review was retained
 
   // CRG exposes the OR pip/count as remaining official reviews. If that count
   // is still at least what it was when the OR began, the review was retained.
@@ -4534,132 +4769,6 @@ function markOfficialReviewRetainedIfResolved() {
     row.retained = true;
     saveJamHistory();
   }
-  resolveOfficialReviewSnapshot(retained);
-}
-
-
-function officialReviewTeamName(team) {
-  if (team === 1 || team === 2) {
-    // Match the announcer-facing team label shown in the main UI.
-    // CRG's full Team().Name can differ from the display/short name,
-    // and Inside Track should stay consistent with what announcers see.
-    const displayId = team === 1 ? 't1-name' : 't2-name';
-    const displayName = document.getElementById(displayId)?.textContent?.trim();
-    if (displayName && displayName !== '—') return displayName;
-    return String(v(`Team(${team}).Name`, `T${team}`) || `T${team}`).trim() || `T${team}`;
-  }
-  return 'Official Review';
-}
-
-function officialReviewPenaltySnapshot() {
-  const out = {1:0, 2:0};
-  for (const t of [1, 2]) {
-    const pfx = `${CG}Team(${t}).Skater(`;
-    const ids = new Set();
-    for (const k of Object.keys(S)) {
-      if (k.startsWith(pfx)) ids.add(k.slice(pfx.length).split(')')[0]);
-    }
-    ids.forEach(id => {
-      const n = Number(v(`Team(${t}).Skater(${id}).PenaltyCount`, 0));
-      if (Number.isFinite(n)) out[t] += Math.max(0, n);
-    });
-  }
-  return out;
-}
-
-function officialReviewStateSnapshot() {
-  return {
-    at: Date.now(),
-    p: vn('CurrentPeriodNumber', trackedPeriod || 1),
-    jamN: currentJamNumberForReadout(),
-    team: timeoutOwnerTeam(),
-    score: {1: vn('Team(1).Score', 0), 2: vn('Team(2).Score', 0)},
-    penalties: officialReviewPenaltySnapshot(),
-    periodMs: Number(v('Clock(Period).Time', 0)) || 0,
-    jamMs: Number(v('Clock(Jam).Time', 0)) || 0
-  };
-}
-
-// ─────────────────────────────────────────────
-// 🧑‍⚖️ Official review snapshots
-// ─────────────────────────────────────────────
-// Capture what changed during an OR so Inside Track can summarize the result later.
-function beginOfficialReviewSnapshot() {
-  activeOfficialReviewSnapshot = officialReviewStateSnapshot();
-}
-
-function resolveOfficialReviewSnapshot(retained) {
-  if (!activeOfficialReviewSnapshot) return;
-  pendingOfficialReviewOutcome = {
-    start: activeOfficialReviewSnapshot,
-    retained: !!retained,
-    resolvedAt: Date.now(),
-    resolved: officialReviewStateSnapshot(),
-    emitted: false
-  };
-  activeOfficialReviewSnapshot = null;
-}
-
-function formatSignedPoints(n) {
-  const v = Number(n) || 0;
-  return `${v > 0 ? '+' : ''}${v}`;
-}
-
-function formatSignedClockDelta(ms) {
-  const delta = Number(ms) || 0;
-  const sign = delta > 0 ? '+' : delta < 0 ? '−' : '';
-  const abs = Math.abs(delta);
-  const sec = Math.round(abs / 1000);
-  const m = Math.floor(sec / 60);
-  const s = String(sec % 60).padStart(2, '0');
-  return `${sign}${m}:${s}`;
-}
-
-function summarizeOfficialReviewOutcome() {
-  const pending = pendingOfficialReviewOutcome;
-  if (!pending || pending.emitted || !pending.start) return;
-
-  const start = pending.start;
-  const end = officialReviewStateSnapshot();
-  const parts = [];
-
-  for (const t of [1, 2]) {
-    const d = (end.score[t] || 0) - (start.score[t] || 0);
-    if (d) parts.push(`${officialReviewTeamName(t)} ${formatSignedPoints(d)} point${Math.abs(d) === 1 ? '' : 's'}`);
-  }
-
-  for (const t of [1, 2]) {
-    const d = (end.penalties[t] || 0) - (start.penalties[t] || 0);
-    if (d) parts.push(`${officialReviewTeamName(t)} ${formatSignedPoints(d)} penalt${Math.abs(d) === 1 ? 'y' : 'ies'}`);
-  }
-
-  const periodDelta = (end.periodMs || 0) - (start.periodMs || 0);
-  if (Math.abs(periodDelta) >= 1000) parts.push(`period clock ${formatSignedClockDelta(periodDelta)}`);
-
-  // Jam clock changes are only useful between jams if CRG is correcting the completed jam.
-  const jamDelta = (end.jamMs || 0) - (start.jamMs || 0);
-  if (Math.abs(jamDelta) >= 1000 && !vb('InJam')) parts.push(`jam clock ${formatSignedClockDelta(jamDelta)}`);
-
-  pending.emitted = true;
-  pendingOfficialReviewOutcome = null;
-  if (!parts.length) return;
-
-  const owner = start.team ? officialReviewTeamName(start.team) : 'Official Review';
-  const result = pending.retained ? 'retained' : 'lost';
-  const text = `${owner} OR ${result} — ${parts.join('; ')}`;
-  const key = `or-outcome:p${start.p}:j${start.jamN}:t${start.team || 0}:${pending.resolvedAt}`;
-
-  window.tmavOfficialReviewInsights = window.tmavOfficialReviewInsights || [];
-  window.tmavOfficialReviewInsights.unshift({
-    id: `performance:${key}`,
-    category: 'performance',
-    text,
-    createdAt: Date.now()
-  });
-  window.tmavOfficialReviewInsights = window.tmavOfficialReviewInsights.slice(0, 12);
-
-  if (typeof window.tmavUpdateInsideTrack === 'function') window.tmavUpdateInsideTrack(true);
-  if (typeof window.tmavScheduleGameStateSave === 'function') window.tmavScheduleGameStateSave();
 }
 
 function captureTimeoutHistoryRow() {
@@ -4677,6 +4786,8 @@ function captureTimeoutHistoryRow() {
     p,
     jamN,
     seq: ++timeoutHistorySeq,
+    timeoutId: currentTimeoutId(),
+    game: gameSignature(),
     kind: info.kind,
     team: info.team,
     label: info.label,
@@ -4690,31 +4801,89 @@ function captureTimeoutHistoryRow() {
   saveJamHistory();
 }
 
-function reconcilePostJamScoreCorrection() {
-  // If a scorekeeper adjusts points after a jam ends but before the next jam starts,
-  // CRG updates the game total while the completed jam's JamScore may no longer be live.
-  // Treat that total-score delta as belonging to the most recently captured jam.
-  if (vb('InJam') || !jamHistory.length) return;
+// Keep saved jams in step with CRG. CRG publishes every jam's own score, so corrections land on
+// the jam they belong to, whether they come in during a lineup, a timeout or three jams later.
+// It also fixes jammer names when the lineup gets entered or corrected after the whistle.
+function syncJamsWithCrg() {
+  let changed = false;
+  let latest = null;
 
-  const latest = jamHistory[0];
-  if (!latest) return;
+  for (const row of jamHistory) {
+    if (!row || row.type === 'timeout') continue;
+    const isLatest = !latest;
+    if (isLatest) latest = row;
 
-  const curTotal1 = vn('Team(1).Score', 0);
-  const curTotal2 = vn('Team(2).Score', 0);
-  const oldTotal1 = Number(latest.total1);
-  const oldTotal2 = Number(latest.total2);
+    const pts = [1, 2].map(t => parseInt(crgTeamJamGet(row.p, row.jamN, t, 'JamScore', ''), 10));
+    if (!pts.every(Number.isFinite)) {
+      if (isLatest && applyScoreDeltaToJam(row)) changed = true;
+      continue;
+    }
 
-  if (!Number.isFinite(oldTotal1) || !Number.isFinite(oldTotal2)) return;
+    for (const t of [1, 2]) {
+      const ptsKey = `t${t}s`, totalKey = `total${t}`, seenKey = `crgTotal${t}`;
+      if (Number(row[ptsKey]) !== pts[t - 1]) { row[ptsKey] = pts[t - 1]; changed = true; }
 
-  const d1 = curTotal1 - oldTotal1;
-  const d2 = curTotal2 - oldTotal2;
-  if (!d1 && !d2) return;
+      const crgTotal = parseInt(crgTeamJamGet(row.p, row.jamN, t, 'TotalScore', ''), 10);
+      if (Number.isFinite(crgTotal) && row[seenKey] !== crgTotal) {
+        if (Number.isFinite(row[seenKey]) && Number.isFinite(row[totalKey])) row[totalKey] += crgTotal - row[seenKey];
+        row[seenKey] = crgTotal;
+        changed = true;
+      }
+      // The newest finished jam always ends on the score that is on the board right now.
+      if (isLatest && isLastFinishedJam(row)) {
+        const live = vn(`Team(${t}).Score`, NaN);
+        if (Number.isFinite(live) && row[totalKey] !== live) { row[totalKey] = live; changed = true; }
+      }
 
-  latest.t1s = Math.max(0, Number(latest.t1s || 0) + d1);
-  latest.t2s = Math.max(0, Number(latest.t2s || 0) + d2);
-  latest.total1 = curTotal1;
-  latest.total2 = curTotal2;
-  saveJamHistory();
+      const name = crgFieldingName(row.p, row.jamN, t, row.spTeam === t ? 'Pivot' : 'Jammer');
+      if (name && row[`t${t}JammerName`] !== name) {
+        row[`t${t}JammerName`] = name;
+        if (row.spTeam === t) row.spTo = name;
+        changed = true;
+      }
+    }
+
+    const durationMs = normalizeDurationMs(S[`${CG}Period(${row.p}).Jam(${row.jamN}).Duration`]);
+    if (durationMs && row.durationMs !== durationMs) {
+      row.durationMs = durationMs;
+      row.wentFullTime = durationMs >= 120000;
+      changed = true;
+    }
+
+    if (crgTeamJamGet(row.p, row.jamN, 1, 'Lead', '') !== '') {
+      const lTeam = [1, 2].find(t => crgTeamJamBool(row.p, row.jamN, t, 'Lead')) || 0;
+      if (row.lTeam !== lTeam) { row.lTeam = lTeam; if (!lTeam) row.jName = '—'; changed = true; }
+      const outcome = crgJamOutcome(row.p, row.jamN);
+      if (!!row.lost !== outcome.lost || jamOutcomeLabel(row) !== outcome.oLbl) { Object.assign(row, outcome); changed = true; }
+    }
+
+    // Lead belongs to the skater who started with the star, even after a star pass.
+    const leadName = row.lTeam ? crgFieldingName(row.p, row.jamN, row.lTeam, 'Jammer') : '';
+    if (leadName && row.jName !== leadName) { row.jName = leadName; changed = true; }
+  }
+
+  if (changed) saveJamHistory();
+  return changed;
+}
+
+function isLastFinishedJam(row) {
+  if (vb('InJam')) return false;
+  return Number(row.p) === vn('CurrentPeriodNumber', 1) && Number(row.jamN) === currentJamNumberForReadout();
+}
+
+// Fallback for feeds without per-jam scores: a change in the total belongs to the last jam, but only
+// if that jam is the one that just finished. Otherwise it is points from jams we never saw.
+function applyScoreDeltaToJam(row) {
+  if (!isLastFinishedJam(row)) return false;
+  let changed = false;
+  for (const t of [1, 2]) {
+    const d = vn(`Team(${t}).Score`, 0) - Number(row[`total${t}`]);
+    if (!Number.isFinite(d) || !d) continue;
+    row[`t${t}s`] = Math.max(0, Number(row[`t${t}s`] || 0) + d);
+    row[`total${t}`] = vn(`Team(${t}).Score`, 0);
+    changed = true;
+  }
+  return changed;
 }
 
 
@@ -4749,7 +4918,7 @@ function captureJam(jammerSnap = {}, jamEndSnap = {}) {
   const t2L   = vb('Team(2).Lead') || !!jamEndSnap.t2Lead || hadLeadThisJam[2];
   const t1Lo  = vb('Team(1).Lost') || !!jamEndSnap.t1Lost || currentJamLostLead[1];
   const t2Lo  = vb('Team(2).Lost') || !!jamEndSnap.t2Lost || currentJamLostLead[2];
-  const lost  = t1Lo || t2Lo;
+  const lost  = (t1L && t1Lo) || (t2L && t2Lo);   // only if that team actually had lead
   const injury = vb('Team(1).Injury') || vb('Team(2).Injury') || !!jamEndSnap.t1Injury || !!jamEndSnap.t2Injury;
   const call  = vb('Team(1).Calloff') || vb('Team(2).Calloff') || !!jamEndSnap.t1Calloff || !!jamEndSnap.t2Calloff || boolLike(latestTeamJamValue(1, 'Calloff', '')) || boolLike(latestTeamJamValue(2, 'Calloff', ''));
   const jamDurationMs = currentJamDurationMs();
@@ -4774,7 +4943,7 @@ function captureJam(jammerSnap = {}, jamEndSnap = {}) {
   // lead-status rule: a jam can go the full two minutes even after lead is awarded.
   // Keep the stopwatch separate from the outcome label so [Lost Lead] can still show.
   const oCls  = injury ? 'b-lost' : call ? 'b-call' : lost ? 'b-lost' : 'b-dim';
-  const oLbl  = injury ? 'Injury' : call ? 'Called' : lost ? 'Lost Lead' : 'Time';
+  const oLbl  = injury ? 'Injury' : call ? 'Called' : lost ? 'Lost Lead' : '';
 
   const niTeams = [1, 2].filter(t => {
     const st = jamLapState[t];
@@ -4790,6 +4959,7 @@ function captureJam(jammerSnap = {}, jamEndSnap = {}) {
     lTeam, jName,
     t1JammerName, t2JammerName,
     oCls, oLbl, lost,
+    durationMs: jamDurationMs,
     calledElapsedSec, calledClock,
     wentFullTime,
     spTeam,
@@ -4806,6 +4976,43 @@ function captureJam(jammerSnap = {}, jamEndSnap = {}) {
   saveJamHistory();
   const hr = el('jam-history');
   if (hr) hr.scrollTop = 0;
+}
+
+// If the full capture trips over something, still log the jam: from CRG's own record of it when
+// there is one, otherwise with just the basics. A missing badge beats a missing jam.
+function captureJamSafely(jammerSnap, jamEndSnap) {
+  try {
+    captureJam(jammerSnap, jamEndSnap);
+    return;
+  } catch (err) {
+    reportError('Jam capture', err);
+  }
+
+  const p = vn('CurrentPeriodNumber', 1);
+  const jamN = currentJamNumberForReadout();
+  if (jamHistory.some(j => j && j.type !== 'timeout' && Number(j.p) === p && Number(j.jamN) === jamN)) return;
+
+  let entry = null;
+  try { if (crgJamHasRun(p, jamN)) entry = crgReconstructJamEntry(p, jamN); }
+  catch (err) { reportError('Jam recovery', err); }
+  if (!entry) {
+    const lTeam = jamEndSnap.t1Lead || hadLeadThisJam[1] ? 1 : jamEndSnap.t2Lead || hadLeadThisJam[2] ? 2 : 0;
+    entry = {
+      p, jamN,
+      t1s: vn('Team(1).JamScore', 0), t2s: vn('Team(2).JamScore', 0),
+      lTeam, jName: (lTeam && jammerSnap[lTeam]) || '—',
+      t1JammerName: jammerSnap[1] || '', t2JammerName: jammerSnap[2] || '',
+      oCls: 'b-dim', oLbl: '', lost: false,
+      calledElapsedSec: null, calledClock: '', wentFullTime: false,
+      spTeam: 0, spTo: '', pjTeam: 0, pjKill: null, niTeams: [],
+      lineups: { t1: [], t2: [] }
+    };
+  }
+  entry.total1 = vn('Team(1).Score', 0);
+  entry.total2 = vn('Team(2).Score', 0);
+  jamHistory.unshift(entry);
+  if (jamHistory.length > MAX_HIST) jamHistory.pop();
+  saveJamHistory();
 }
 
 // ─────────────────────────────────────────────
@@ -4904,6 +5111,20 @@ function crgJamHasRun(p, j) {
   return false;
 }
 
+// CRG leaves Lead on after it is lost, so a real lost lead has both flags on the same team.
+function crgLeadWasLost(p, j) {
+  return [1, 2].some(t => crgTeamJamBool(p, j, t, 'Lead') && crgTeamJamBool(p, j, t, 'Lost'));
+}
+
+// How CRG says a jam ended. Read again for saved jams too, since a call-off can be recorded after the whistle.
+function crgJamOutcome(p, j) {
+  const either = prop => crgTeamJamBool(p, j, 1, prop) || crgTeamJamBool(p, j, 2, prop);
+  const lost = crgLeadWasLost(p, j);
+  if (either('Injury') || boolLike(S[`${CG}Period(${p}).Jam(${j}).Injury`])) return { oCls: 'b-lost', oLbl: 'Injury', lost };
+  if (either('Calloff')) return { oCls: 'b-call', oLbl: 'Called', lost };
+  return lost ? { oCls: 'b-lost', oLbl: 'Lost Lead', lost } : { oCls: 'b-dim', oLbl: '', lost };
+}
+
 function crgReconstructJamEntry(p, j) {
   const jamNumRaw = parseInt(S[`${CG}Period(${p}).Jam(${j}).Number`], 10);
   const jamN = Number.isFinite(jamNumRaw) ? jamNumRaw : j;
@@ -4919,10 +5140,7 @@ function crgReconstructJamEntry(p, j) {
 
   const t1L = crgTeamJamBool(p, j, 1, 'Lead');
   const t2L = crgTeamJamBool(p, j, 2, 'Lead');
-  const lost = crgTeamJamBool(p, j, 1, 'Lost') || crgTeamJamBool(p, j, 2, 'Lost');
-  const call = crgTeamJamBool(p, j, 1, 'Calloff') || crgTeamJamBool(p, j, 2, 'Calloff');
-  const injury = crgTeamJamBool(p, j, 1, 'Injury') || crgTeamJamBool(p, j, 2, 'Injury')
-    || boolLike(S[`${CG}Period(${p}).Jam(${j}).Injury`]);
+  const { oCls, oLbl, lost } = crgJamOutcome(p, j);
 
   const durationMs = normalizeDurationMs(S[`${CG}Period(${p}).Jam(${j}).Duration`]);
   const wentFullTime = durationMs !== null && durationMs >= 120000;
@@ -4935,11 +5153,9 @@ function crgReconstructJamEntry(p, j) {
   const t1JammerName = (spTeam === 1 && spTo) ? spTo : crgFieldingName(p, j, 1, 'Jammer');
   const t2JammerName = (spTeam === 2 && spTo) ? spTo : crgFieldingName(p, j, 2, 'Jammer');
 
-  let jName = lTeam ? (lTeam === 1 ? t1JammerName : t2JammerName) : '';
+  // Whoever started with the star earned lead, even if the pivot finished the jam with it.
+  let jName = lTeam ? crgFieldingName(p, j, lTeam, 'Jammer') : '';
   if (!jName) jName = '—';
-
-  const oCls = injury ? 'b-lost' : call ? 'b-call' : lost ? 'b-lost' : 'b-dim';
-  const oLbl = injury ? 'Injury' : call ? 'Called' : lost ? 'Lost Lead' : 'Time';
 
   const niTeams = [1, 2].filter(t => crgTeamJamBool(p, j, t, 'NoInitial'));
 
@@ -4950,6 +5166,7 @@ function crgReconstructJamEntry(p, j) {
     lTeam, jName,
     t1JammerName, t2JammerName,
     oCls, oLbl, lost,
+    durationMs,
     calledElapsedSec: null,   // exact call-off elapsed can't be recovered from a static snapshot
     calledClock: '',
     wentFullTime,
@@ -4982,39 +5199,41 @@ function backfillRunningTotals() {
   }
 }
 
-function reconstructMissingJamsFromCrg() {
-  if (!S || !Object.keys(S).length) return { connected: false, added: 0, scanned: 0 };
-
+// Finished jams that CRG has and our history doesn't, oldest first.
+function findMissingCrgJams() {
   const inJam = vb('InJam');
   const liveP = vn('CurrentPeriodNumber', 1);
   // During a jam, the live jam is off-limits (capture handles it). Between jams, the
   // just-finished jam is fair game, so the boundary is the upcoming jam number.
   const liveJ = inJam ? currentJamNumberForReadout() : vn('UpcomingJamNumber', currentJamNumberForReadout() + 1);
-  const endedBeforeLive = (p, j) => p < liveP || (p === liveP && j < liveJ);
+  const hasEnded = (p, j) => {
+    if (inJam && p === liveP && j === liveJ) return false;
+    if (p < liveP || (p === liveP && j < liveJ)) return true;
+    // Between periods the upcoming number can already belong to the next period.
+    return Number(normalizeDurationMs(S[`${CG}Period(${p}).Jam(${j}).Duration`])) > 0;
+  };
 
-  const existing = new Set(
+  const have = new Set(
     jamHistory
       .filter(r => r && r.type !== 'timeout')
       .map(r => `${Number(r.p) || 0}|${Number(r.jamN) || 0}`)
   );
+  return crgJamsInState().filter(({ p, j }) => {
+    const num = parseInt(S[`${CG}Period(${p}).Jam(${j}).Number`], 10);
+    return !have.has(`${p}|${Number.isFinite(num) ? num : j}`) && hasEnded(p, j) && crgJamHasRun(p, j);
+  });
+}
 
-  const candidates = crgJamsInState();
-  let added = 0;
+function reconstructMissingJamsFromCrg() {
+  if (!S || !Object.keys(S).length) return { connected: false, added: 0, scanned: 0 };
 
-  for (const { p, j } of candidates) {
-    if (!endedBeforeLive(p, j)) continue;
-    if (!crgJamHasRun(p, j)) continue;
-    const entry = crgReconstructJamEntry(p, j);
-    const key = `${entry.p}|${entry.jamN}`;
-    if (existing.has(key)) continue;
-    existing.add(key);
-    jamHistory.push(entry);
-    added++;
-  }
+  const scanned = crgJamsInState().length;
+  const entries = findMissingCrgJams().map(({ p, j }) => crgReconstructJamEntry(p, j));
 
-  if (added) {
+  if (entries.length) {
+    jamHistory.push(...entries);
     backfillRunningTotals();
-    // Restore newest-first order so the recent strip and post-jam reconcile stay correct.
+    // Restore newest-first order so the recent strip and score sync stay correct.
     jamHistory.sort((a, b) => {
       const ap = Number(a.p) || 0, bp = Number(b.p) || 0;
       if (bp !== ap) return bp - ap;
@@ -5023,11 +5242,14 @@ function reconstructMissingJamsFromCrg() {
       return (Number(b.seq) || 0) - (Number(a.seq) || 0);
     });
     if (jamHistory.length > MAX_HIST) jamHistory.length = MAX_HIST;
+    syncJamsWithCrg();
     rebuildGameSummaryStatsFromHistory();
     saveJamHistory();
   }
 
-  return { connected: true, added, scanned: candidates.length };
+  // Report what actually stayed in history, not what we tried to add.
+  missingJamCount = findMissingCrgJams().length;
+  return { connected: true, added: entries.filter(e => jamHistory.includes(e)).length, missing: missingJamCount, scanned };
 }
 
 function retrieveMissingJams() {
@@ -5049,6 +5271,7 @@ function retrieveMissingJams() {
     try {
       result = reconstructMissingJamsFromCrg();
     } catch (err) {
+      reportError('Retrieve missing data', err);
       result = { connected: !!(S && Object.keys(S).length), added: 0, scanned: 0, error: err };
     }
 
@@ -5056,6 +5279,8 @@ function retrieveMissingJams() {
       showStatus('Not connected to CRG yet — connect to the scoreboard, then retrieve.', 'is-warn');
     } else if (result.error) {
       showStatus('Could not read CRG jam data. Open the WebSocket inspector (W) and try again.', 'is-warn');
+    } else if (result.missing > 0) {
+      showStatus(`Retrieved ${result.added}, but ${result.missing} jam${result.missing === 1 ? ' is' : 's are'} still missing.`, 'is-warn');
     } else if (result.added > 0) {
       showStatus(`Retrieved ${result.added} earlier jam${result.added === 1 ? '' : 's'} from CRG. Backfilled rows are tagged.`, 'is-good');
     } else if (result.scanned > 0) {
@@ -5070,6 +5295,20 @@ function retrieveMissingJams() {
 
     if (btn) { btn.classList.remove('is-busy'); btn.disabled = false; }
   }, 20);
+}
+
+// How the jam ended, or nothing if it just ended. Full two-minute jams get the stopwatch instead.
+// Jams saved by older builds can still say "Time".
+function jamOutcomeLabel(j) {
+  const label = String((j && j.oLbl) || '').replace('⏱️', '').trim();
+  return label === 'Time' ? '' : label;
+}
+
+// A jam that stopped short of two minutes with no call-off, injury or lost lead to explain it.
+// Leaves a few seconds of slack, since the operator stops the clock by hand near the final whistle.
+const ENDED_EARLY_MS = 117000;
+function jamEndedEarly(j) {
+  return !!j && !jamOutcomeLabel(j) && !j.lost && !j.wentFullTime && Number(j.durationMs) > 0 && Number(j.durationMs) < ENDED_EARLY_MS;
 }
 
 function jamHistoryRowHtml(j, i, extraClass = '') {
@@ -5098,23 +5337,28 @@ function jamHistoryRowHtml(j, i, extraClass = '') {
     : `<span class="badge b-dim">No Lead</span>`;
 
   const spBadge = j.spTeam
-    ? `<span class="badge b-sp">T${escHtml(j.spTeam)} SP</span><span class="jam-scorer-name">${escHtml(j.spTo || '—')}</span>`
+    ? `<span class="badge b-sp" data-tip="Star pass: this skater took the star">T${escHtml(j.spTeam)} SP</span><span class="jam-scorer-name">${escHtml(j.spTo || '—')}</span>`
     : '';
 
   const pjBadge = j.pjTeam
-    ? `<span class="badge b-warn">T${escHtml(j.pjTeam)} ⚡</span>`
+    ? `<span class="badge b-warn" data-tip="Power jam: Team ${escHtml(j.pjTeam)} had the advantage">T${escHtml(j.pjTeam)} ⚡</span>`
     : '';
 
   const niBadges = Array.isArray(j.niTeams)
-    ? j.niTeams.map(t => `<span class="badge b-dim">T${escHtml(t)} NI</span>`).join('')
+    ? j.niTeams.map(t => `<span class="badge b-dim" data-tip="No initial: Team ${escHtml(t)}’s jammer never completed the initial trip">T${escHtml(t)} NI</span>`).join('')
     : '';
 
 
   const lostBadge = j.lost && !String(j.oLbl || '').toLowerCase().includes('lost')
     ? '<span class="badge b-lost">Lost Lead</span>'
     : '';
-  const outcomeLabel = String(j.oLbl || 'Time').replace('⏱️','').trim() || 'Time';
-  const timeBadge = j.wentFullTime ? '<span class="jam-stopwatch" title="Full two-minute jam" aria-label="Full two-minute jam">⏱️</span>' : '';
+  const outcomeLabel = jamOutcomeLabel(j);
+  const outcomeBadge = outcomeLabel ? `<span class="badge ${escHtml(j.oCls || 'b-dim')}">${escHtml(outcomeLabel)}</span>` : '';
+  const timeBadge = j.wentFullTime
+    ? '<span class="jam-stopwatch" data-tip="Went the full two minutes" aria-label="Full two-minute jam">⏱️</span>'
+    : jamEndedEarly(j)
+      ? '<span class="jam-stopwatch" data-tip="Ended early, no reason recorded" aria-label="Ended early, no reason recorded">❌</span>'
+      : '';
 
   const reconCls = j.reconstructed ? ' jam-reconstructed' : '';
   const reconTag = (j.reconstructed && String(extraClass).includes('jam-popup-fullrow'))
@@ -5126,7 +5370,7 @@ function jamHistoryRowHtml(j, i, extraClass = '') {
     <span class="jam-scores">${scores}</span>
     <span class="jam-scorer">${leadBadge}${spBadge}</span>
     ${(pjBadge || niBadges) ? `<span class="jam-flags">${pjBadge}${niBadges}</span>` : ''}
-    <span class="jam-outcome">${lostBadge}<span class="badge ${escHtml(j.oCls || 'b-dim')}">${escHtml(outcomeLabel)}</span>${timeBadge}</span>
+    <span class="jam-outcome">${lostBadge}${outcomeBadge}${timeBadge}</span>
   </div>`;
 }
 
@@ -5136,9 +5380,7 @@ function histHtml() {
 
 // period summary
 function periodPenaltyCount(period, team) {
-  const raw = rawPeriodPenaltyCount(period, team);
-  const base = (periodPenaltyBaselines[period] && periodPenaltyBaselines[period][team]) || 0;
-  return Math.max(0, raw - base);
+  return rawPeriodPenaltyCount(period, team);
 }
 
 function gamePenaltyCount(team) {
@@ -5243,13 +5485,19 @@ function render() {
     txt(`t${t}-name`, v(`Team(${t}).TeamName`) || v(`Team(${t}).FullName`) || v(`Team(${t}).Name`, `Team ${t}`));
     txt(`t${t}-score`, v(`Team(${t}).Score`, '0'));
     const star = el(`t${t}-star`);
-    if (star) star.className = `star ${starCls(t)}`;
+    if (star) {
+      const cls = starCls(t);
+      star.className = `star ${cls}`;
+      star.dataset.tip = cls === 'star-sp' ? 'Star pass: the pivot is now the jammer'
+        : cls === 'star-lead' ? 'Lead jammer: this team has lead'
+        : 'Lead star: lights up when this team has lead';
+    }
     const pjBolt = el(`t${t}-pj-bolt`);
     if (pjBolt) pjBolt.className = `power-jam-bolt ${teamInPowerJam(t) ? '' : 'bolt-hidden'}`.trim();
     htm(`t${t}-badges`, teamBadgesHtml(t));
 
     const positions = [['j','Jammer'],['p','Pivot'],['b1','Blocker1'],['b2','Blocker2'],['b3','Blocker3']];
-    const sp = vb(`Team(${t}).StarPass`);
+    const sp = lineupHasStarPass(t);
 
     // During star pass: pivot slot holds the former jammer (now a blocker)
     const pivotLbl = el(`t${t}-p-lbl`);
@@ -5311,11 +5559,23 @@ function debugShortPath(path) {
   return String(path || '').replace(/^ScoreBoard\.CurrentGame\./, '');
 }
 
+function notePenaltyProps(updates) {
+  for (const [path, value] of Object.entries(updates)) {
+    const m = String(path).match(/\.Skater\([^)]+\)\.Penalty\(([^)]+)\)(?:\.([^.]+))?$/);
+    if (!m) continue;
+    const prop = m[2] || '(bare value)';
+    if (!wsPenaltyPropsSeen[prop]) wsPenaltyPropsSeen[prop] = { count: 0, sample: '' };
+    wsPenaltyPropsSeen[prop].count++;
+    wsPenaltyPropsSeen[prop].sample = String(value ?? '');
+  }
+}
+
 function recordWsDebug(updates) {
   if (!updates || typeof updates !== 'object') return;
+  notePenaltyProps(updates);
   const now = new Date();
   const stamp = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + '.' + String(now.getMilliseconds()).padStart(3, '0');
-  for (const [path, value] of Object.entries(updates)) {
+  for (const [path, value] of Object.entries(updates).slice(-DEBUG_LOG_LIMIT)) {
     wsDebugLog.unshift({ t: stamp, path, value: String(value ?? '') });
   }
   if (wsDebugLog.length > DEBUG_LOG_LIMIT) wsDebugLog.length = DEBUG_LOG_LIMIT;
@@ -5326,6 +5586,23 @@ function renderWsDebug() {
   const grid = el('debug-watch-grid');
   if (grid) {
     grid.innerHTML = DEBUG_WATCH_KEYS.map(k => `<div class="debug-watch-card"><div class="debug-watch-label">${escHtml(debugShortPath(k))}</div><div class="debug-watch-value">${escHtml(S[k] ?? '—')}</div></div>`).join('');
+  }
+  const errBox = el('debug-errors');
+  if (errBox) {
+    errBox.innerHTML = tmavErrors.length
+      ? '<div class="debug-note"><strong>Errors this session</strong><br>' + tmavErrors.map(e =>
+          `${escHtml(e.at.toLocaleTimeString())} · ${escHtml(e.text)}${e.count > 1 ? ` (×${e.count})` : ''}`).join('<br>') + '</div>'
+      : '';
+  }
+  const penProps = el('debug-penalty-props');
+  if (penProps) {
+    const keys = Object.keys(wsPenaltyPropsSeen).sort();
+    if (!keys.length) {
+      penProps.innerHTML = '<div class="debug-note">No Penalty(*) properties seen yet. Assess a skater a penalty during a test game to populate this.</div>';
+    } else {
+      penProps.innerHTML = '<div class="debug-note">Penalty(*) properties seen this session (name → latest sample):</div>' +
+        '<div class="debug-watch-grid">' + keys.map(k => `<div class="debug-watch-card"><div class="debug-watch-label">Penalty.${escHtml(k)}</div><div class="debug-watch-value">${escHtml(wsPenaltyPropsSeen[k].sample || '—')}</div></div>`).join('') + '</div>';
+    }
   }
   const body = el('debug-log-body');
   if (body) {
@@ -5355,9 +5632,51 @@ function copyWsDebugLog() {
 // 🔌 WebSocket update intake
 // ─────────────────────────────────────────────
 
+function reportError(where, err) {
+  console.error(`TMAV: ${where}`, err);
+  const text = `${where}: ${(err && err.message) || err}`;
+  const known = tmavErrors.find(e => e.text === text);
+  if (known) { known.count++; known.at = new Date(); }
+  else tmavErrors.unshift({ text, count: 1, at: new Date() });
+  tmavErrors.length = Math.min(tmavErrors.length, 20);
+}
+
+// CRG sends null for anything it removed, like a jam that was started by mistake and undone.
+function mergeCrgState(updates) {
+  for (const [key, val] of Object.entries(updates)) {
+    if (val === null) delete S[key];
+    else S[key] = val;
+  }
+}
+
+// A jam that really finished moves the upcoming number on by one. If it didn't, the start was undone.
+function jamStartWasUndone(periodBefore) {
+  const upcoming = vn('UpcomingJamNumber', 0);
+  return vn('CurrentPeriodNumber', 1) !== periodBefore || (upcoming > 0 && upcoming <= activeJamNumber);
+}
+
+function takeBackResumedJam() {
+  const i = jamHistory.findIndex(j => j && j.type !== 'timeout');
+  const row = jamHistory[i];
+  if (!row || Number(row.p) !== vn('CurrentPeriodNumber', 1) || Number(row.jamN) !== crgJamNumberFromUpcoming()) return false;
+  jamHistory.splice(i, 1);
+  activeJamNumber = Number(row.jamN);
+  saveJamHistory();
+  return true;
+}
+
+function runningJamKey() {
+  return vb('InJam') ? `${gameSignature()}|${vn('CurrentPeriodNumber', 1)}|${crgJamNumberFromUpcoming()}` : '';
+}
+
 function applyState(updates) {
+  // Right after a connect CRG sends a short hello, then its whole state in one message. Wait for that one.
+  const isSnapshot = awaitingSnapshot && Object.keys(updates).some(k => k.startsWith(CG));
+  if (awaitingSnapshot && !isSnapshot) return;
+
   recordWsDebug(updates);
-  const wasInJam = vb('InJam');
+  let wasInJam = vb('InJam');
+  const periodBefore = vn('CurrentPeriodNumber', 1);
   // Snapshot jammer names before the update potentially clears them
   const jammerSnap = {
     1: v('Team(1).Position(Jammer).Name'),
@@ -5373,35 +5692,33 @@ function applyState(updates) {
     t1Injury: vb('Team(1).Injury'),
     t2Injury: vb('Team(2).Injury')
   };
-  Object.assign(S, updates);
+  if (isSnapshot) {
+    // Start clean so nothing CRG removed while we were away lingers on the board.
+    S = {};
+    awaitingSnapshot = false;
+  }
+  mergeCrgState(updates);
   maybeClearHistoryForNewGame();
   const nowInJam = vb('InJam');
+  // After a gap, only carry on with the jam if it is the very same one. If it ended while we were
+  // away, leave it for Retrieve Missing Data instead of guessing from whoever is lined up now.
+  if (isSnapshot) wasInJam = nowInJam && liveJamKey === runningJamKey();
+  liveJamKey = runningJamKey();
   const timeoutActiveNow = timeoutIsActive();
   const officialReviewActiveNow = vb('OfficialReview') || String(v('State', '') || '').toLowerCase().includes('official review');
   const timeoutInfoNow = timeoutActiveNow ? timeoutHistoryTypeAndLabel() : null;
   const timeoutSigNow = (timeoutActiveNow && !nowInJam) ? timeoutHistorySignature(timeoutInfoNow) : '';
   const ownerTeamNow = (timeoutActiveNow && timeoutInfoNow && timeoutInfoNow.kind === 'timeout') ? timeoutOwnerTeam() : 0;
 
-  // Record every distinct timeout / official review that appears between jams.
-  // CRG can move directly from one stoppage type to another without a clean
-  // inactive frame, so transition-only detection misses same-break events.
-  if (timeoutActiveNow && !nowInJam && timeoutSigNow && timeoutSigNow !== activeTimeoutHistorySig) {
-    captureTimeoutHistoryRow();
-    if (timeoutInfoNow && timeoutInfoNow.kind === 'or') beginOfficialReviewSnapshot();
-    activeTimeoutHistorySig = timeoutSigNow;
-  }
+  // Two timeouts can run back to back without an inactive moment in between, so go by which
+  // timeout it is rather than by when one starts.
+  if (timeoutActiveNow && !nowInJam && timeoutSigNow) trackActiveTimeout(timeoutInfoNow, timeoutSigNow);
   if (!timeoutActiveNow || nowInJam) activeTimeoutHistorySig = '';
 
   if (prevOfficialReviewActive && !officialReviewActiveNow) {
     markOfficialReviewRetainedIfResolved();
   }
   prevOfficialReviewActive = officialReviewActiveNow;
-
-  // Summarize official-review changes only after the OR is resolved and before
-  // the next jam begins. If nothing changed, this intentionally stays quiet.
-  if (pendingOfficialReviewOutcome && !officialReviewActiveNow && !nowInJam) {
-    summarizeOfficialReviewOutcome();
-  }
 
   if (ownerTeamNow && ownerTeamNow !== prevTeamTimeoutOwner) {
     periodTeamTimeoutsUsed[ownerTeamNow] = Math.min(3, (periodTeamTimeoutsUsed[ownerTeamNow] || 0) + 1);
@@ -5436,7 +5753,10 @@ function applyState(updates) {
     timeoutSeenSinceLastJam = false;
   }
   rawInTimeoutWasActive = rawInTimeoutNow;
-  if (!wasInJam && nowInJam) {
+  // Undo on the scoreboard can put a finished jam back in play. Take its row out again and keep
+  // what we knew about it, or the same jam gets logged twice when it ends for real.
+  const jamResumed = !wasInJam && nowInJam && takeBackResumedJam();
+  if (!wasInJam && nowInJam && !jamResumed) {
     activeJamNumber = crgJamNumberFromUpcoming();
     postTimeoutLineup = false;
     postTimeoutLineupStartedAt = 0;
@@ -5450,9 +5770,16 @@ function applyState(updates) {
     resetJamLapState();
   }
   updatePowerJamKillTracker(nowInJam);
-  if (!wasInJam && nowInJam && pendingOfficialReviewOutcome) summarizeOfficialReviewOutcome();
-  if (wasInJam && !nowInJam) captureJam(jammerSnap, jamEndSnap);
-  if (!nowInJam) reconcilePostJamScoreCorrection();
+  if (wasInJam && !nowInJam && !jamStartWasUndone(periodBefore)) captureJamSafely(jammerSnap, jamEndSnap);
+  if (isSnapshot || Object.keys(updates).some(k => k.includes('.Timeout('))) {
+    try { syncTimeoutsWithCrg(); } catch (err) { reportError('Timeout sync', err); }
+  }
+  if (isSnapshot || Object.keys(updates).some(k => /\.TeamJam\(|\.Jam\(\d+\)\.Duration$|\.Score$|\.Skater\([^)]*\)\.Name$/.test(k))) {
+    try { syncJamsWithCrg(); } catch (err) { reportError('Score sync', err); }
+  }
+  if (isSnapshot) {
+    try { missingJamCount = findMissingCrgJams().length; } catch (err) { reportError('Missing jam check', err); }
+  }
 
   // Advance the Period Summary only when Jam 1 of the new period actually starts.
   // This keeps Period 1 Summary visible through halftime and Period 2 lineup.
@@ -5469,8 +5796,13 @@ function applyState(updates) {
   for (const t of [1, 2]) {
     const boxNow = currentJammerBoxed(t);
     const leadFlag = vb(`Team(${t}).Lead`);
+    const lostFlag = vb(`Team(${t}).Lost`);
+    const leadBefore = t === 1 ? jamEndSnap.t1Lead : jamEndSnap.t2Lead;
     if (nowInJam && leadFlag) hadLeadThisJam[t] = true;
-    currentJamLostLead[t] = nowInJam && (vb(`Team(${t}).Lost`) || (hadLeadThisJam[t] && boxNow));
+    // Lead switched off with no box trip and no Lost means it was clicked by mistake.
+    else if (nowInJam && leadBefore && !boxNow && !lostFlag) hadLeadThisJam[t] = false;
+    // CRG also marks Lost when a jammer simply can't earn lead anymore. You can't lose what you never had.
+    currentJamLostLead[t] = nowInJam && hadLeadThisJam[t] && (lostFlag || boxNow);
     if (nowInJam && boxNow && !prevJammerBox[t]) {
       const pjTeam = t === 1 ? 2 : 1;
       powerJams[pjTeam]++;
@@ -5484,7 +5816,7 @@ function applyState(updates) {
   // Detect star pass transitions (false → true): count per team
   for (const t of [1, 2]) {
     const spNow = vb(`Team(${t}).StarPass`);
-    if (spNow) {
+    if (spNow && lineupHasStarPass(t)) {
       currentJamStarPassTeam = t;
       currentJamStarPassTo[t] = v(`Team(${t}).Position(Pivot).Name`, '') || v(`Team(${t}).Position(Jammer).Name`, '') || currentJamStarPassTo[t] || '';
     }
@@ -5507,7 +5839,7 @@ function applyState(updates) {
     }
   }
 
-  render();
+  try { render(); } catch (err) { reportError('Board update', err); }
   scheduleGameStateSave();
 }
 
@@ -5547,7 +5879,7 @@ function buildWsUrl(rawHost, rawPort, useProxy) {
   if (slash >= 0) {
     const tail = host.slice(slash);
     host = host.slice(0, slash);
-    if (tail && tail !== '/') path = tail; // honor a custom endpoint path if one was pasted
+    if (/\/ws\/?$/i.test(tail)) path = tail; // a pasted CRG page address still means the /WS endpoint
   }
 
   if (useProxy) {
@@ -5558,10 +5890,27 @@ function buildWsUrl(rawHost, rawPort, useProxy) {
   return `ws://${authority}${path}`;
 }
 
+const CONNECT_TIMEOUT_MS = 8000;
+const PING_EVERY_MS = 15000;
+const STALE_AFTER_MS = 40000;
+
+// Let go of the current socket completely, so an old connection can never feed the board.
+function dropSocket() {
+  clearTimeout(connectTimer);
+  clearInterval(heartbeatTimer);
+  if (!ws) return;
+  ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+  try { ws.close(); } catch (_) {}
+  ws = null;
+}
+
 function connect(host, port) {
-  setStatus('conn', 'Connecting…');
+  dropSocket();
+  if (reconnTimer) { clearTimeout(reconnTimer); reconnTimer = null; }
+  if (!connectionLost) setStatus('conn', 'Connecting…');
   const url = buildWsUrl(host, port, wsProxyMode);
-  try { ws = new WebSocket(url); }
+  let sock;
+  try { sock = ws = new WebSocket(url); }
   catch(e) {
     if (isRemote) setCfgMessage('Invalid address.');
     setCfgConnecting(false);
@@ -5569,13 +5918,27 @@ function connect(host, port) {
     return;
   }
 
-  ws.onopen = () => {
+  const lost = () => {
+    if (ws !== sock) return;
+    dropSocket();
+    handleConnectionLost(host, port);
+  };
+  connectTimer = setTimeout(lost, CONNECT_TIMEOUT_MS);
+
+  sock.onopen = () => {
+    clearTimeout(connectTimer);
+    connTarget = { host, port };
+    connectionLost = false;
+    reconnAttempts = 0;
+    awaitingSnapshot = true;
+    sawPong = false;
+    lastMessageAt = Date.now();
     setCfgConnecting(false);
     setCfgMessage('');
     setStatus('ok', 'Connected');
+    updateConnectionBadge();
     showApp();
-    el('disc').classList.remove('show');
-    ws.send(JSON.stringify({ action: 'Register', paths: [
+    sock.send(JSON.stringify({ action: 'Register', paths: [
       'ScoreBoard.CurrentGame',
       'ScoreBoard.CurrentGame.Clock(*)',
       'ScoreBoard.CurrentGame.Team(*)',
@@ -5591,35 +5954,161 @@ function connect(host, port) {
       'ScoreBoard.CurrentGame.Period(*).Jam(*).TeamJam(*).ScoringTrip(*)',
       'ScoreBoard.Version(*)'
     ]}));
+
+    // Wi-Fi can vanish without the socket ever closing. CRG answers pings, so silence means it's gone.
+    heartbeatTimer = setInterval(() => {
+      if (sawPong && Date.now() - lastMessageAt > STALE_AFTER_MS) { lost(); return; }
+      try { sock.send(JSON.stringify({ action: 'Ping' })); } catch (_) {}
+    }, PING_EVERY_MS);
   };
 
-  ws.onmessage = e => {
-    try {
-      const msg = JSON.parse(e.data);
-      if (msg.state) applyState(msg.state);
-      const ver = msg.state?.['ScoreBoard.Version(release)'];
-      if (ver) {
-        txt('cfg-ver', `CRG ${ver}`);
-        updateCompatibilityStatus(ver);
-      }
-    } catch(_) {}
-  };
+  sock.onmessage = e => {
+    lastMessageAt = Date.now();
+    let msg;
+    try { msg = JSON.parse(e.data); }
+    catch (err) { reportError('Unreadable CRG message', err); return; }
+    if (msg && 'Pong' in msg) sawPong = true;
+    if (!msg || !msg.state) return;
 
-  ws.onclose = ws.onerror = () => {
-    setStatus('err', 'Disconnected');
-    if (isRemote) {
-      // Remote: show the connection screen so the user can reconnect
-      setCfgConnecting(false);
-      el('app').hidden = true;
-      el('cfg').hidden = false;
-      setCfgMessage(`Lost connection to ${wsProxyMode ? host : `${host}:${port}`}. Check the ${wsProxyMode ? 'proxy address' : 'host'} and try again.`);
-    } else {
-      // Local install: keep retrying quietly in the background
-      if (reconnTimer) clearTimeout(reconnTimer);
-      reconnTimer = setTimeout(() => connect(host, port), 2000);
+    try { applyState(msg.state); }
+    catch (err) { reportError('CRG update', err); }
+
+    const ver = msg.state['ScoreBoard.Version(release)'];
+    if (ver) {
+      txt('cfg-ver', `CRG ${ver}`);
+      updateCompatibilityStatus(ver);
     }
   };
+
+  sock.onclose = sock.onerror = lost;
 }
+
+function handleConnectionLost(host, port) {
+  // Never got through on the first try: that's most likely a typo, so stay on the connect screen.
+  if (isRemote && !connTarget) {
+    setStatus('err', 'Disconnected');
+    setCfgConnecting(false);
+    setCfgMessage(`Could not reach ${wsProxyMode ? host : `${host}:${port}`}. Check the ${wsProxyMode ? 'proxy address' : 'host'} and try again.`);
+    return;
+  }
+
+  // Mid-game: keep the last known board up, say it isn't live, and keep trying.
+  connectionLost = true;
+  setStatus('err', 'Reconnecting…');
+  updateConnectionBadge();
+  const wait = Math.min(5000, 1000 * Math.pow(2, reconnAttempts++));
+  reconnTimer = setTimeout(() => connect(host, port), wait);
+}
+
+function reconnectNow() {
+  if (connectionLost && connTarget) connect(connTarget.host, connTarget.port);
+}
+window.addEventListener('online', reconnectNow);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reconnectNow(); });
+
+function updateConnectionBadge() {
+  const badge = el('conn-badge');
+  if (badge) {
+    badge.classList.toggle('is-lost', connectionLost);
+    badge.title = connectionLost ? 'Click to connect to a different scoreboard' : 'Connected';
+  }
+  if (typeof window.tmavUpdateInsideTrack === 'function') window.tmavUpdateInsideTrack(true);
+}
+
+// Long skater names and Inside Track notes shrink a little so they fit. They only get cut off past 70%.
+(function(){
+  let queued = false;
+  function fitNames(){
+    queued = false;
+    const names = [...document.querySelectorAll('.lineup .pos-name, #inside-track-text')];
+    names.forEach(n => n.style.removeProperty('--name-fit'));
+    const fits = names.map(n => {
+      const t = n.querySelector('.jammer-name-text') || n;
+      return t.clientWidth && t.scrollWidth > t.clientWidth ? Math.max(.7, t.clientWidth / t.scrollWidth * .98) : 1;
+    });
+    names.forEach((n, i) => { if (fits[i] < 1) n.style.setProperty('--name-fit', fits[i].toFixed(3)); });
+  }
+  function queueFit(){
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(fitNames);
+  }
+  const watcher = new MutationObserver(queueFit);
+  document.querySelectorAll('.lineup, #inside-track-text').forEach(l => watcher.observe(l, { childList:true, characterData:true, subtree:true }));
+  window.addEventListener('resize', queueFit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
+})();
+
+// One tooltip for the whole page: anything with data-tip gets it on hover, or on a tap.
+// The board redraws constantly, so it looks again under the pointer instead of trusting the old element.
+(function(){
+  const tip = document.createElement('div');
+  tip.id = 'tmav-tip';
+  tip.setAttribute('role', 'tooltip');
+  document.body.appendChild(tip);
+  let target = null, timer = null, x = 0, y = 0, touched = false;
+
+  function visible(node){
+    const s = getComputedStyle(node);
+    return s.visibility !== 'hidden' && s.display !== 'none' && Number(s.opacity) > 0;
+  }
+  function find(node){
+    const hit = node && node.closest ? node.closest('[data-tip]') : null;
+    return hit && hit.dataset.tip && visible(hit) ? hit : null;
+  }
+  function hide(){
+    clearTimeout(timer);
+    target = null;
+    tip.classList.remove('show');
+  }
+  function place(){
+    const r = target.getBoundingClientRect(), t = tip.getBoundingClientRect();
+    const mid = r.width > 220 ? x : r.left + r.width / 2;
+    const left = Math.min(Math.max(8, mid - t.width / 2), innerWidth - t.width - 8);
+    const top = r.top - t.height - 8 >= 8 ? r.top - t.height - 8 : r.bottom + 8;
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function show(node){
+    target = node;
+    tip.textContent = node.dataset.tip;
+    place();
+    tip.classList.add('show');
+  }
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    x = e.clientX; y = e.clientY; touched = false;
+    const hit = find(e.target);
+    if (!hit) return hide();
+    if (hit === target) return;
+    clearTimeout(timer);
+    if (tip.classList.contains('show')) show(hit);
+    else timer = setTimeout(() => { const again = find(document.elementFromPoint(x, y)); if (again) show(again); }, 250);
+  });
+  document.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') { x = e.clientX; y = e.clientY; } });
+  document.addEventListener('click', e => {
+    const hit = touched ? find(e.target) : null;
+    hide();
+    // A tap inside something tappable already opens a popup, so leave that alone
+    if (!hit || hit.closest('[role="button"],button')) return;
+    x = e.clientX; y = e.clientY;
+    show(hit);
+    timer = setTimeout(hide, 3000);
+  });
+  document.addEventListener('pointerdown', e => { touched = e.pointerType === 'touch'; });
+  document.addEventListener('keydown', hide);
+  document.addEventListener('scroll', hide, true);
+  window.addEventListener('resize', hide);
+  document.documentElement.addEventListener('pointerleave', hide);
+  setInterval(() => {
+    if (!target) return;
+    if (!target.isConnected || !visible(target)){
+      const again = find(document.elementFromPoint(x, y));
+      return again ? show(again) : hide();
+    }
+    if (tip.textContent !== target.dataset.tip) show(target);
+  }, 200);
+})();
 
 // ── Hotkey popups ──
 
@@ -5649,10 +6138,10 @@ function connect(host, port) {
 // ─────────────────────────────────────────────
 // 🧩 Modals, hotkeys, penalty-code reference, and export tools
 // ─────────────────────────────────────────────
-const TMAV_VERSION='v1.4.0';
+const TMAV_VERSION='v1.4.6';
 const TMAV_BASE_CODES=[['A','High Block'],['B','Back Block'],['L','Low Block'],['H','Head Block'],['F','Forearm'],['E','Leg Block'],['C','Illegal Contact'],['D','Direction'],['M','Multiplayer'],['P','Illegal Position'],['X','Cut / Illegal Re-Entry'],['N','Interference'],['I','Illegal Procedure'],['G','Misconduct / Gross Misconduct']];
 const TMAV_RDCL_CODES=[['AS','Above the Shoulders'],['A','Arms'],['B','Back Blocking'],['L','Low Blocking'],['S','Stopping'],['DB','Directional Blocking'],['MB','Multi-Player Blocking'],['BB','Blocking Out of Bounds'],['AB','Assisting Out of Bounds'],['FR','Failure to Reform'],['OP','Skating Out of Play'],['BP','Blocking Out of Play'],['AP','Assisting Out of Play'],['SB','Skating Out of Bounds'],['CT','Cutting the Track'],['IB','Illegal Blocks'],['IP','Illegal Procedures'],['DG','Delay of Game'],['MS','Misconduct'],['GM','Gross Misconduct'],['F','Fighting']];
-const PENALTY_RULESETS={WFTDA:{note:'WFTDA-family flat-track codes. Current WFTDA cues group Cut and Illegal Re-Entry under X for Gaining Position.',codes:TMAV_BASE_CODES},MRDA:{note:'MRDA uses the WFTDA Rules of Flat Track Roller Derby framework, so this list mirrors the WFTDA-family flat-track codes.',codes:TMAV_BASE_CODES},JRDA:{note:'JRDA follows the WFTDA-licensed flat-track rules with youth-specific addenda, so this list mirrors the WFTDA-family flat-track codes.',codes:TMAV_BASE_CODES},RDCL:{note:'RDCL banked-track codes from the 2019 RDCL V3.2 officials hand-signal/rules materials. Confirm against the event packet if an event uses house modifications.',codes:TMAV_RDCL_CODES}};
+const PENALTY_RULESETS={WFTDA:{note:'WFTDA-family flat-track codes. Current WFTDA cues group Cut and Illegal Re-Entry under X for Gaining Position.',codes:TMAV_BASE_CODES},IORDA:{note:'IORDA (formerly MRDA) uses the WFTDA Rules of Flat Track Roller Derby framework, so this list mirrors the WFTDA-family flat-track codes.',codes:TMAV_BASE_CODES},JRDA:{note:'JRDA follows the WFTDA-licensed flat-track rules with youth-specific addenda, so this list mirrors the WFTDA-family flat-track codes.',codes:TMAV_BASE_CODES},RDCL:{note:'RDCL banked-track codes from the 2019 RDCL V3.2 officials hand-signal/rules materials. Confirm against the event packet if an event uses house modifications.',codes:TMAV_RDCL_CODES}};
 let activePenaltyRuleset='WFTDA';
 function escHtml(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function openModal(id){
@@ -5682,7 +6171,8 @@ function toggleModal(id){
 function closeModals(){document.querySelectorAll('.hotkey-modal.show').forEach(m=>{m.classList.remove('show');m.setAttribute('aria-hidden','true');});}
 function renderHistoryPopup(){
   const rows = sortedJamHistoryRows();
-  txt('history-subtitle',`Full game · ${rows.length||0} saved jam${rows.length===1?'':'s'}`);
+  const savedJams = rows.filter(j => j && j.type !== 'timeout').length;   // timeouts are rows too, but not jams
+  txt('history-subtitle',`Full game · ${savedJams} saved jam${savedJams===1?'':'s'}`);
   const list=el('history-popup-list');
   if(!list)return;
   if(!rows.length){
@@ -5702,7 +6192,8 @@ function detectedPenaltyRuleset(){
   const name=v('RulesetName','').toUpperCase();
   if(name.includes('RDCL'))return 'RDCL';
   if(name.includes('JRDA'))return 'JRDA';
-  if(name.includes('MRDA'))return 'MRDA';
+  // MRDA became IORDA in late 2026, but scoreboards can still have a ruleset saved under the old name.
+  if(name.includes('IORDA')||name.includes('MRDA'))return 'IORDA';
   if(name.includes('WFTDA'))return 'WFTDA';
   return 'WFTDA';
 }
@@ -5713,7 +6204,7 @@ function renderPenaltyPopup(){
   if(tabs)tabs.innerHTML='';
   const data=PENALTY_RULESETS[ruleset] || PENALTY_RULESETS.WFTDA;
   const rawName=v('RulesetName','');
-  const detectedLine=rawName ? `Detected from CRG: ${rawName}` : `Detected ruleset: ${ruleset}`;
+  const detectedLine=rawName ? `Detected from CRG: ${rawName.replace(/\bMRDA\b/gi,'IORDA')}` : `Detected ruleset: ${ruleset}`;
   txt('penalty-note',`${detectedLine}. ${data.note}`);
   const list=el('penalty-list');
   if(list){list.innerHTML=data.codes.map(([code,label])=>`<div class="penalty-item"><span class="penalty-code">${escHtml(code)}</span><strong>${escHtml(label)}</strong></div>`).join('');}
@@ -5778,18 +6269,17 @@ function sortOfficials(list) {
     const ra = OFFICIAL_ROLES[a.role]?.order ?? 99;
     const rb = OFFICIAL_ROLES[b.role]?.order ?? 99;
     if (ra !== rb) return ra - rb;
-    const ta = a.p1team === '1' ? 1 : a.p1team === '2' ? 2 : 9;
-    const tb = b.p1team === '1' ? 1 : b.p1team === '2' ? 2 : 9;
+    const ta = Number(officialP1TeamNum(a.p1team)) || 9;
+    const tb = Number(officialP1TeamNum(b.p1team)) || 9;
     if (ta !== tb) return ta - tb;
     return a.name.localeCompare(b.name);
   });
 }
 
-// P1Team is a team reference; on CurrentGame that resolves to "1" or "2".
+// CRG sends P1Team as the team's id, which is the game id plus _1 or _2.
+// A bare 1 or 2 and Team(1) style references work too.
 function officialP1TeamNum(ref) {
-  const s = String(ref || '');
-  if (s === '1' || s === '2') return s;
-  const m = s.match(/Team[_(]?([12])\)?$/);
+  const m = String(ref || '').trim().match(/(?:^|[_(])([12])\)?$/);
   return m ? m[1] : '';
 }
 
@@ -5798,7 +6288,7 @@ function officialTeamTag(p1team, swap) {
   if (!t) return '';
   const nm = String(v(`Team(${t}).Name`, '') || v(`Team(${t}).UniformColor`, '') || `Team ${t}`).trim();
   const title = `Period 1 side: ${nm}${swap ? ' (swaps at half)' : ''}`;
-  return `<span class="officials-team officials-team-t${t}" title="${escHtml(title)}">T${t}${swap ? ' ⇄' : ''}</span>`;
+  return `<span class="officials-team officials-team-t${t}" data-tip="${escHtml(title)}">T${t}${swap ? ' ⇄' : ''}</span>`;
 }
 
 function officialCardHtml(o, headId) {
@@ -5963,9 +6453,43 @@ function plainJamHistoryLine(j){
   if (j.pjTeam) lines.push(`Power jam: T${j.pjTeam}`);
   if (Array.isArray(j.niTeams) && j.niTeams.length) lines.push(`No initial pass: ${j.niTeams.map(t => `T${t}`).join(', ')}`);
   if (j.lost) lines.push('Lost lead');
-  const outcomeLabel = String(j.oLbl || 'Time').replace('⏱️','').trim() || 'Time';
-  lines.push(`Outcome: ${outcomeLabel}${j.wentFullTime ? ' — full two-minute jam' : ''}`);
+  const outcome = [jamOutcomeLabel(j), j.wentFullTime ? 'full two-minute jam' : jamEndedEarly(j) ? '❌ ended early' : ''].filter(Boolean).join(' — ');
+  if (outcome) lines.push(`Outcome: ${outcome}`);
   return lines.join('\n');
+}
+
+// Two fixed-width columns keep the T1/T2 numbers lined up in a plain-text file.
+function summaryColumn(label, v1, v2){
+  return `${String(label).padEnd(14)}${String(v1).padEnd(8)}${String(v2)}`;
+}
+
+// Mean points per jam, rounded, matching the on-screen "Avg jam pts" readout.
+function exportAvgJamPoints(realJams, key){
+  if (!realJams.length) return '—';
+  const total = realJams.reduce((a, j) => a + (Number(j[key]) || 0), 0);
+  const rounded = Math.round(total / realJams.length);
+  return Number.isFinite(rounded) ? rounded : '—';
+}
+
+// Builds the same numbers the announcer sees in the summary panel, but for a
+// given slice of jams and as plain text. penFn resolves penalties for the scope
+// (game vs a single period) since those come from CRG's period counts, not rows.
+function exportSummaryBlock(title, jams, penFn, opts = {}){
+  const real = (Array.isArray(jams) ? jams : []).filter(j => j && j.type !== 'timeout');
+  const lines = [title];
+  (opts.leadLines || []).forEach(line => { if (line) lines.push(line); });
+  lines.push(summaryColumn('', 'T1', 'T2'));
+  if (opts.pointsRow){
+    const p1 = real.reduce((a, j) => a + (Number(j.t1s) || 0), 0);
+    const p2 = real.reduce((a, j) => a + (Number(j.t2s) || 0), 0);
+    lines.push(summaryColumn('Points', p1, p2));
+  }
+  lines.push(summaryColumn('Penalties', penFn(1), penFn(2)));
+  lines.push(summaryColumn('Lead jams', completedJamCount(real, 'lTeam', 1), completedJamCount(real, 'lTeam', 2)));
+  lines.push(summaryColumn('Power jams', completedJamCount(real, 'pjTeam', 1), completedJamCount(real, 'pjTeam', 2)));
+  lines.push(summaryColumn('Star passes', completedJamCount(real, 'spTeam', 1), completedJamCount(real, 'spTeam', 2)));
+  lines.push(summaryColumn('Avg jam pts', exportAvgJamPoints(real, 't1s'), exportAvgJamPoints(real, 't2s')));
+  return lines;
 }
 
 function buildJamHistoryTxt(){
@@ -5987,18 +6511,44 @@ function buildJamHistoryTxt(){
     out.push('No jams saved yet.');
     return out.join('\n');
   }
-  let lastPeriod = null;
+
+  // Game summary reflects the state at the moment of export: current score and
+  // penalties from CRG, with lead/power/star/average derived from saved jams.
+  const realRows = rows.filter(j => j && j.type !== 'timeout');
+  const lastReal = realRows[realRows.length - 1];
+  const gs1 = vn('Team(1).Score', 0), gs2 = vn('Team(2).Score', 0);
+  const gdiff = gs1 - gs2;
+  const leadLbl = gdiff === 0 ? 'tied' : gdiff > 0 ? `T1 +${gdiff}` : `T2 +${Math.abs(gdiff)}`;
+  const throughLine = lastReal
+    ? `Through: Period ${Number(lastReal.p) || '—'}, Jam ${lastReal.jamN || '—'} (${realRows.length} jam${realRows.length === 1 ? '' : 's'})`
+    : '';
+  out.push(...exportSummaryBlock('GAME SUMMARY', rows, (t) => gamePenaltyCount(t), {
+    leadLines: [throughLine, `Score: T1 ${gs1} — T2 ${gs2} (${leadLbl})`]
+  }));
+  out.push('');
+
+  // Group by period so each period can close with its own running summary.
+  const periodsInOrder = [];
+  const byPeriod = new Map();
   rows.forEach(j => {
     const period = Number(j.p) || 0;
-    if (period !== lastPeriod) {
-      if (lastPeriod !== null) out.push('');
-      out.push(`PERIOD ${period || '—'}`);
+    if (!byPeriod.has(period)) { byPeriod.set(period, []); periodsInOrder.push(period); }
+    byPeriod.get(period).push(j);
+  });
+
+  periodsInOrder.forEach((period, idx) => {
+    if (idx > 0) out.push('');
+    out.push(`PERIOD ${period || '—'}`);
+    out.push('');
+    const periodRows = byPeriod.get(period);
+    periodRows.forEach(j => {
+      out.push(plainJamHistoryLine(j));
       out.push('');
-      lastPeriod = period;
-    }
-    out.push(plainJamHistoryLine(j));
+    });
+    out.push(...exportSummaryBlock(`Period ${period || '—'} summary`, periodRows, (t) => periodPenaltyCount(period, t), { pointsRow: true }));
     out.push('');
   });
+
   return out.join('\n').replace(/\n{4,}/g, '\n\n\n').trim() + '\n';
 }
 
@@ -6096,14 +6646,14 @@ function plainJammerJamLine(jj){
   if (jj.myPjAdv) flags.push('Power jam adv');
   else if (jj.oppPjAdv) flags.push('vs power jam');
   if (Array.isArray(jj.pens) && jj.pens.length) flags.push(`Pen ${jj.pens.join('/')}`);
-  flags.push(String(jj.oLbl || 'Time').replace('⏱️','').trim() || 'Time');
+  if (jj.oLbl) flags.push(jj.oLbl);
   let ctx = '';
   if (jj.oppGameTotal !== null && jj.oppGameTotal !== undefined){
     const d  = jj.h2hDiff;
     const ds = d === null ? '—' : (d >= 0 ? `+${d}` : String(d));
     ctx = `  (cum ${jj.oppGameTotal} / H2H ${ds})`;
   }
-  return `J${jj.jamN}  +${jj.myPts} vs +${jj.theirPts}  vs ${opp}  [${flags.join(' · ')}]${ctx}`;
+  return `J${jj.jamN}  +${jj.myPts} vs +${jj.theirPts}  vs ${opp}${flags.length ? `  [${flags.join(' · ')}]` : ''}${ctx}`;
 }
 
 // The full text block for a single jammer. When filterOpp is set (a drilled-down
@@ -6292,14 +6842,17 @@ function buildSkaterStats(name, number, teamNum) {
     if (!tName || tName.toLowerCase() !== cleanName.toLowerCase()) continue;
     const myPts     = Number(t === 1 ? j.t1s : j.t2s) || 0;
     const theirPts  = Number(t === 1 ? j.t2s : j.t1s) || 0;
-    const hadLead   = Number(j.lTeam) === t;
+    // On a star pass this row belongs to the skater who took the star, but lead stays with whoever earned it.
+    const tookStar  = Number(j.spTeam) === t;
+    const hadLead   = Number(j.lTeam) === t &&
+                      (!tookStar || String(j.jName || '').trim().toLowerCase() === cleanName.toLowerCase());
     const pens      = penaltiesForSkaterInJam(cleanName, number, t, Number(j.p), Number(j.jamN));
     const oppJammer = String(t === 1 ? (j.t2JammerName || '') : (j.t1JammerName || '')).trim();
     const pjTeam    = Number(j.pjTeam) || 0;
     const myPjAdv   = pjTeam === t;               // my team had the power jam advantage
     const oppPjAdv  = pjTeam !== 0 && pjTeam !== t; // I jammed against a power jam
     const mySp      = Number(j.spTeam) === t;     // my team executed a star pass this jam
-    const oLbl      = String(j.oLbl || 'Time').replace('⏱️','').trim() || 'Time';
+    const oLbl      = jamOutcomeLabel(j);
     const oCls      = String(j.oCls  || 'b-dim');
     jammedJams.push({ p: j.p, jamN: j.jamN, myPts, theirPts, hadLead, pens,
                       oppJammer, myPjAdv, oppPjAdv, mySp, oLbl, oCls });
@@ -6431,16 +6984,16 @@ function renderSkaterStatsPopup(name, number, teamName, teamNum, filterOpp) {
       }
       const hi = i % 2 === 0 ? 'sj-hi' : '';
       const pjBadge = j.myPjAdv
-        ? `<span class="badge b-warn" style="font-size:9px;padding:2px 6px" title="My team had a power jam advantage">⚡ PJ</span>`
+        ? `<span class="badge b-warn" style="font-size:9px;padding:2px 6px" data-tip="Power jam for this jammer’s team">⚡ PJ</span>`
         : j.oppPjAdv
-          ? `<span class="badge b-dim" style="font-size:9px;padding:2px 6px" title="Opponent had a power jam advantage">⚡ Opp</span>`
+          ? `<span class="badge b-dim" style="font-size:9px;padding:2px 6px" data-tip="Power jam for the opponent">⚡ Opp</span>`
           : '';
       const leadBadge  = j.hadLead ? `<span class="badge b-lead" style="font-size:9px;padding:2px 6px">Lead</span>` : '';
       const spBadge    = j.mySp    ? `<span class="badge b-sp"   style="font-size:9px;padding:2px 6px">SP</span>`   : '';
       const penBadges  = j.pens.length
         ? j.pens.map(p => `<span class="badge b-danger" style="font-size:9px;padding:2px 6px" title="${escHtml(penaltyTooltip(p))}">${escHtml(p)}</span>`).join('')
         : '';
-      const outcomeBadge = `<span class="badge ${escHtml(j.oCls)}" style="font-size:9px;padding:2px 6px">${escHtml(j.oLbl)}</span>`;
+      const outcomeBadge = j.oLbl ? `<span class="badge ${escHtml(j.oCls)}" style="font-size:9px;padding:2px 6px">${escHtml(j.oLbl)}</span>` : '';
       const oppName = j.oppJammer || '—';
       let oppCtxHtml = '';
       if (j.oppGameTotal !== null) {
@@ -6523,7 +7076,7 @@ function openSkaterStatsPopupByName(name, teamNum) {
 // Entry point: reads current jammer from live state and opens the popup.
 function openSkaterStatsPopup(teamNum) {
   const t  = Number(teamNum);
-  const sp = vb(`Team(${t}).StarPass`);
+  const sp = lineupHasStarPass(t);
   // During a star pass the visual jammer is sourced from the Pivot slot
   const srcPos   = sp ? 'Pivot' : 'Jammer';
   const name     = String(v(`Team(${t}).Position(${srcPos}).Name`, '') || '').replace(/⚠️/g,'').trim();
@@ -6539,6 +7092,9 @@ function openSkaterStatsPopup(teamNum) {
 }
 
 document.addEventListener('click',e=>{const nga=e.target.closest('[data-new-game-action]');if(nga){handleNewGamePromptAction(nga.getAttribute('data-new-game-action')||'keep');return;}const newGameExportBtn=e.target.closest('#new-game-export-btn');if(newGameExportBtn){exportJamHistoryTxt();return;}const dbgClear=e.target.closest('#debug-clear-btn');if(dbgClear){clearWsDebugLog();return;}const dbgCopy=e.target.closest('#debug-copy-btn');if(dbgCopy){copyWsDebugLog();return;}const retrieveMissingBtn=e.target.closest('#retrieve-missing-btn');if(retrieveMissingBtn){retrieveMissingJams();return;}const exportHistoryBtn=e.target.closest('#export-history-btn');if(exportHistoryBtn){exportJamHistoryTxt();return;}const exportJammersBtn=e.target.closest('#export-jammers-btn');if(exportJammersBtn){exportAllJammersHistoryTxt();return;}const exportJammerBtn=e.target.closest('#export-jammer-btn');if(exportJammerBtn){exportJammerHistoryTxt();return;}const clearBtn=e.target.closest('#clear-history-btn');if(clearBtn){clearHistoryFromPopup();return;}const closeBtn=e.target.closest('[data-close-modal]');if(closeBtn)closeModals();if(e.target.classList&&e.target.classList.contains('hotkey-modal'))closeModals();
+  // Penalty heat panel — tap/click opens the full Penalty Detail modal
+  const penBlock=e.target.closest('[data-open-penalty-detail]');
+  if(penBlock){if(typeof window.tmavOpenPenaltyDetail==='function')window.tmavOpenPenaltyDetail();else if(typeof window.tmavTogglePenaltyDetail==='function')window.tmavTogglePenaltyDetail();return;}
   // Team roster popup — tap/click a team name
   const trEl=e.target.closest('[data-team-roster]');
   if(trEl){const t=trEl.getAttribute('data-team-roster');if(t){openTeamRoster(Number(t));return;}}
@@ -6561,6 +7117,8 @@ document.addEventListener('click',e=>{const nga=e.target.closest('[data-new-game
 document.addEventListener('keydown',e=>{
   const focused=document.activeElement;
   if(focused&&(e.key==='Enter'||e.key===' ')){
+    const penBlock=focused.closest&&focused.closest('[data-open-penalty-detail]');
+    if(penBlock){e.preventDefault();if(typeof window.tmavOpenPenaltyDetail==='function')window.tmavOpenPenaltyDetail();else if(typeof window.tmavTogglePenaltyDetail==='function')window.tmavTogglePenaltyDetail();return;}
     const trEl=focused.closest&&focused.closest('[data-team-roster]');
     if(trEl){e.preventDefault();const t=trEl.getAttribute('data-team-roster');if(t)openTeamRoster(Number(t));return;}
     const jRow=focused.closest&&focused.closest('[data-jammer-team]');
@@ -6570,6 +7128,7 @@ document.addEventListener('keydown',e=>{
   }
 });
 document.addEventListener('keydown',e=>{const tag=(e.target&&e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||e.target?.isContentEditable)return;const key=e.key.toLowerCase();if(key==='escape'){closeModals();return;}if(key==='a'){e.preventDefault();toggleModal('modal-about');}if(key==='j'){e.preventDefault();toggleModal('modal-history');}if(key==='p'){e.preventDefault();toggleModal('modal-penalties');}if(key==='o'){e.preventDefault();toggleModal('modal-officials');}if(key==='w'){e.preventDefault();toggleModal('modal-debug');}
+  if (key === 'x') { e.preventDefault(); window.tmavTogglePenaltyDetail?.(); return; }
   if (key === 'd') { e.preventDefault(); toggleTheme(); return; }
 });
 
@@ -6577,17 +7136,24 @@ document.addEventListener('keydown',e=>{const tag=(e.target&&e.target.tagName||'
 function setStatus(state, label) {
   const d = el('sdot'), t = el('stxt');
   if (d) d.className = `sdot sdot-${state}`;
+  const badge = el('conn-badge');
+  if (badge) badge.classList.toggle('is-ok', state === 'ok');
   if (t) t.textContent = label || '';
 }
 
 // theme
-function applyTheme(dark) {
-  const viewClasses = Array.from(document.body.classList).filter(c => c.indexOf('view-') === 0);
-  document.body.classList.toggle('dark', !!dark);
-  document.body.classList.toggle('light', !dark);
+function applyTheme(dark, remember = false) {
+  setTheme(dark ? 'dark' : 'light', remember);
   document.body.classList.toggle('remote', !!isRemote);
-  viewClasses.forEach(c => document.body.classList.add(c));
-  localStorage.setItem('tm-dark', dark ? '1' : '0');
+}
+
+// Older builds kept the choice under tm-dark, so fall back to that once.
+function savedThemeIsDark() {
+  try {
+    const saved = localStorage.getItem('tm-announcer-theme');
+    if (saved === 'light' || saved === 'dark') return saved === 'dark';
+    return localStorage.getItem('tm-dark') !== '0';
+  } catch (_) { return true; }
 }
 
 // screen helpers
@@ -6604,11 +7170,15 @@ function getLocalCrgPort() {
 
 function showConfig() {
   if (reconnTimer) { clearTimeout(reconnTimer); reconnTimer = null; }
-  if (ws) { ws.onclose = ws.onerror = null; ws.close(); ws = null; }
+  dropSocket();
+  connTarget = null;
+  connectionLost = false;
+  updateConnectionBadge();
+  closeModals();
+  closeNewGamePrompt();
   if (isRemote) {
     el('app').hidden = true;
     el('cfg').hidden = false;
-    el('disc').classList.remove('show');
     setCfgConnecting(false);
     setCfgMessage('');
   } else {
@@ -6621,6 +7191,8 @@ function showConfig() {
 }
 
 function cfgConnect() {
+  // Enter in either field also lands here, so ignore it while an attempt is already running.
+  if (el('cfg-connect-btn').disabled) return;
   const host = (el('cfg-host').value || '').trim();
   const port = (el('cfg-port').value || '8000').trim();
   if (!host) { setCfgConnecting(false); setCfgMessage('Please enter a host address.'); return; }
@@ -6664,7 +7236,7 @@ function applyWsProxyModeToConfig() {
   const themeParam = params.get('theme');
   if (themeParam === 'light') applyTheme(false);
   else if (themeParam === 'dark') applyTheme(true);
-  else applyTheme(localStorage.getItem('tm-dark') !== '0');
+  else applyTheme(savedThemeIsDark());
 
   S = {};
   render();
@@ -6767,251 +7339,105 @@ setInterval(() => {
     return map[code] || map[String(code).toLowerCase()] || code;
   }
 
-  function getPossiblePenaltyArrays(){
-    const candidates = [];
-    const names = [
-      "penaltyHistory","penalties","gamePenalties","allPenalties",
-      "penaltyEvents","tmavPenaltyHistory","TMAV_PENALTIES"
-    ];
-
-    names.forEach(name => {
-      if (Array.isArray(window[name])) candidates.push(window[name]);
-    });
-
-    if (window.state && typeof window.state === "object"){
-      ["penaltyHistory","penalties","gamePenalties","penaltyEvents"].forEach(k => {
-        if (Array.isArray(window.state[k])) candidates.push(window.state[k]);
-      });
-    }
-
-    if (window.game && typeof window.game === "object"){
-      ["penaltyHistory","penalties","gamePenalties","penaltyEvents"].forEach(k => {
-        if (Array.isArray(window.game[k])) candidates.push(window.game[k]);
-      });
-    }
-
-    return candidates;
+  // Penalty(*) property readers. CRG supplies Code directly; Period and Jam may
+  // arrive as plain numbers (PeriodNumber / JamNumber) or as element references
+  // (Period / Jam) whose path ends in Period(n) / Jam(n). Both shapes resolve
+  // here — we read what CRG sends rather than inferring anything.
+  function penaltyNumberFromRef(raw, kind){
+    if (raw == null || raw === "") return null;
+    const s = String(raw);
+    const direct = Number(s);
+    if (Number.isFinite(direct) && direct > 0) return direct;
+    const m = s.match(new RegExp(kind + "\\((\\d+)\\)"));
+    return m ? Number(m[1]) : null;
   }
 
-  function getLineupSkatersFromDOM(){
-    const skaters = [];
-    ["t1","t2"].forEach(team => {
-      ["j","p","b1","b2","b3"].forEach(pos => {
-        const nameEl = document.getElementById(`${team}-${pos}-name`);
-        const numEl = document.getElementById(`${team}-${pos}-num`);
-        const name = nameEl ? nameEl.textContent.trim() : "";
-        const number = numEl ? numEl.textContent.replace("#","").trim() : "";
-        if (name && name !== "—"){
-          skaters.push({team, pos, name, number});
-        }
-      });
-    });
-    return skaters;
+  function penaltyPeriodNumber(pbase){
+    return penaltyNumberFromRef(v(pbase + ".PeriodNumber", "") || v(pbase + ".Period", ""), "Period");
   }
 
+  function penaltyJamNumber(pbase){
+    return penaltyNumberFromRef(v(pbase + ".JamNumber", "") || v(pbase + ".Jam", ""), "Jam");
+  }
+
+  // CRG is the sole source for individual penalties. Each record is keyed by CRG
+  // skater id + penalty id, so nothing here depends on name/number merging.
+  // PenaltyCount is the authoritative total and doubles as a cross-check: when CRG
+  // reports more penalties than we can identify by code, the render surfaces the
+  // gap instead of inventing placeholder events.
   function collectPenaltyDetails(){
-    const bySkater = new Map();
+    const stateObj = (typeof S === "object" && S) ? S : {};
+    const CGp = typeof CG === "string" ? CG : "ScoreBoard.CurrentGame.";
+    const out = [];
 
-    function keyFor(team, number, name){
-      return `${team || ""}|${number || ""}|${name || ""}`.toLowerCase();
-    }
+    for (const t of [1, 2]){
+      const skaterPfx = `${CGp}Team(${t}).Skater(`;
+      const skaterIds = new Set();
+      for (const key of Object.keys(stateObj)){
+        if (key.startsWith(skaterPfx)) skaterIds.add(key.slice(skaterPfx.length).split(")")[0]);
+      }
 
-    function ensure(team, number, name){
-      const key = keyFor(team, number, name);
-      if (!bySkater.has(key)){
-        bySkater.set(key, {
-          team: team || "",
-          number: number || "",
-          name: name || "Unknown skater",
-          codes: [],
-          counts: {},
-          events: []
+      for (const sid of skaterIds){
+        const base = `Team(${t}).Skater(${sid})`;
+        const crgCount = Number(v(`${base}.PenaltyCount`, 0)) || 0;
+
+        // Collect this skater's penalty ids, then read each record directly.
+        const penPfx = `${CGp}${base}.Penalty(`;
+        const penaltyIds = new Set();
+        for (const key of Object.keys(stateObj)){
+          if (key.startsWith(penPfx)) penaltyIds.add(key.slice(penPfx.length).split(")")[0]);
+        }
+
+        const events = [];
+        for (const pid of penaltyIds){
+          const pbase = `${base}.Penalty(${pid})`;
+          const code = normalizePenaltyCode(v(`${pbase}.Code`, ""));
+          // A real penalty carries a code. Empty entries (the foul-out marker or a
+          // cleared slot) are skipped rather than counted.
+          if (!code) continue;
+          events.push({
+            id: pid,
+            code,
+            period: penaltyPeriodNumber(pbase),
+            jam: penaltyJamNumber(pbase)
+          });
+        }
+
+        if (crgCount <= 0 && events.length === 0) continue;
+
+        events.sort((a, b) => {
+          const pa = a.period || 0, pb = b.period || 0;
+          if (pa !== pb) return pa - pb;
+          return (a.jam || 0) - (b.jam || 0);
+        });
+
+        const number = String(v(`${base}.RosterNumber`, "") || v(`${base}.Number`, "") || "").replace("#", "").trim();
+        const name = String(v(`${base}.Name`, "") || "").trim();
+        const identified = events.length;
+        const count = Math.max(crgCount, identified);
+
+        out.push({
+          team: `t${t}`,
+          teamNum: t,
+          skaterId: sid,
+          number,
+          name: name || (number ? `#${number}` : `Skater ${sid}`),
+          crgCount,
+          identified,
+          count,
+          codes: events.map(ev => ev.code),
+          events
         });
       }
-      return bySkater.get(key);
     }
 
-    // First collect from known JS arrays if available.
-    getPossiblePenaltyArrays().forEach(arr => {
-      arr.forEach(p => {
-        const team = p.team || p.teamId || p.teamKey || p.side || "";
-        const number = String(p.number || p.skaterNumber || p.num || p.rosterNumber || "").replace("#","");
-        const name = p.name || p.skaterName || p.skater || p.playerName || "";
-        const code = normalizePenaltyCode(p.code || p.penaltyCode || p.penalty || p.type);
-        const period = Number(p.period || p.p || p.periodNumber || p.periodNum || currentPeriod?.() || 1);
-        const jam = Number(p.jam || p.jamN || p.jamNumber || p.jamNum || currentJam?.() || 0);
-        if (!name && !number) return;
-        const row = ensure(team, number, name || `#${number}`);
-        if (code){
-          row.codes.push(code);
-          row.counts[code] = (row.counts[code] || 0) + 1;
-          row.events.push({ code, period: Number.isFinite(period) ? period : 1, jam: Number.isFinite(jam) ? jam : 0 });
-        }
-      });
-    });
-
-    // CRG-connected source of truth: scan the live WebSocket state tree for
-    // Team(*).Skater(*).Penalty(*) entries. This keeps Penalty Detail populated
-    // even when no local tmavPenaltyHistory array exists.
-    try {
-      const stateObj = (typeof S === "object" && S) ? S : {};
-      const penaltyRe = new RegExp("^" + CG.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "Team\\((\\d+)\\)\\.Skater\\(([^)]+)\\)\\.Penalty\\(([^)]+)\\)(?:\\.(.+))?$");
-      const buckets = new Map();
-
-      Object.keys(stateObj).forEach(key => {
-        const m = key.match(penaltyRe);
-        if (!m) return;
-        const team = `t${m[1]}`;
-        const skaterId = m[2];
-        const penaltyId = m[3];
-        const prop = m[4] || "Value";
-        const bucketKey = `${team}|${skaterId}|${penaltyId}`;
-        if (!buckets.has(bucketKey)) buckets.set(bucketKey, { team, skaterId, penaltyId, props:{} });
-        buckets.get(bucketKey).props[prop] = stateObj[key];
-      });
-
-      buckets.forEach(item => {
-        const tNum = String(item.team).replace("t", "");
-        const skaterBase = `Team(${tNum}).Skater(${item.skaterId})`;
-        const props = item.props || {};
-        const number = String(
-          props.RosterNumber || props.SkaterNumber || props.Number ||
-          v(`${skaterBase}.RosterNumber`, "") ||
-          v(`${skaterBase}.SkaterNumber`, "") ||
-          v(`${skaterBase}.Number`, "") || ""
-        ).replace("#", "").trim();
-        const name = String(
-          props.Name || props.SkaterName || props.PlayerName ||
-          v(`${skaterBase}.Name`, "") ||
-          v(`${skaterBase}.SkaterName`, "") || ""
-        ).trim();
-
-        let rawCode = props.Code || props.PenaltyCode || props.PenaltyCodes || props.Symbol || props.Type || props.Value || props.Name || "";
-        let code = normalizePenaltyCode(rawCode);
-
-        // Some CRG states put the code in the bare Penalty(id) value or in a
-        // property with a slightly different name. Prefer short symbolic codes.
-        if (!code || code.length > 6){
-          Object.entries(props).some(([k,val]) => {
-            const kk = String(k).toLowerCase();
-            if (/(code|symbol|penalty)/.test(kk)) {
-              const c = normalizePenaltyCode(val);
-              if (c && c.length <= 6) { code = c; return true; }
-            }
-            return false;
-          });
-        }
-
-        const period = Number(props.Period || props.PeriodNumber || props.PeriodNum || currentPeriod?.() || 1);
-        const jam = Number(props.Jam || props.JamNumber || props.JamNum || currentJam?.() || 0);
-        if (!code && !number && !name) return;
-
-        const row = ensure(item.team, number, name || (number ? `#${number}` : `Skater ${item.skaterId}`));
-        if (code){
-          row.codes.push(code);
-          row.counts[code] = (row.counts[code] || 0) + 1;
-          row.events.push({ code, period: Number.isFinite(period) ? period : 1, jam: Number.isFinite(jam) ? jam : 0 });
-        }
-
-        const directCount = Number(props.PenaltyCount || props.Penalties || props.PenaltyTotal || props.TotalPenalties || 0);
-        if (Number.isFinite(directCount) && directCount > row.codes.length) {
-          while (row.codes.length < directCount) row.codes.push('—');
-        }
-      });
-    } catch(e) {}
-
-    // CRG usually exposes total penalties directly on each skater as
-    // Team(n).Skater(id).PenaltyCount. Earlier versions of this view only
-    // populated Penalty Detail when individual Penalty(*) records were present,
-    // which meant the panel stayed empty on feeds that provide totals but not
-    // per-penalty event objects. This broad scan is the durable source for the
-    // popup and the lineup ⚠️ markers.
-    try {
-      const stateObj = (typeof S === "object" && S) ? S : {};
-      const prefix = typeof CG === "string" ? CG : "";
-      const skaterBuckets = new Map();
-
-      Object.keys(stateObj).forEach(key => {
-        if (prefix && !key.startsWith(prefix)) return;
-        const shortKey = prefix && key.startsWith(prefix) ? key.slice(prefix.length) : key;
-        const m = shortKey.match(/^Team\((\d+)\)\.Skater\(([^)]+)\)\.(.+)$/);
-        if (!m) return;
-        const team = `t${m[1]}`;
-        const skaterId = m[2];
-        const prop = m[3];
-        const bucketKey = `${team}|${skaterId}`;
-        if (!skaterBuckets.has(bucketKey)) skaterBuckets.set(bucketKey, { team, skaterId, props:{} });
-        skaterBuckets.get(bucketKey).props[prop] = stateObj[key];
-      });
-
-      skaterBuckets.forEach(item => {
-        const tNum = String(item.team).replace("t", "");
-        const base = `Team(${tNum}).Skater(${item.skaterId})`;
-        const props = item.props || {};
-        const number = String(
-          props.RosterNumber || props.SkaterNumber || props.Number || props.Num ||
-          v(`${base}.RosterNumber`, "") ||
-          v(`${base}.SkaterNumber`, "") ||
-          v(`${base}.Number`, "") || ""
-        ).replace("#", "").trim();
-        const name = String(
-          props.Name || props.SkaterName || props.PlayerName ||
-          v(`${base}.Name`, "") ||
-          v(`${base}.SkaterName`, "") || ""
-        ).trim();
-
-        let directCount = 0;
-        [
-          props.PenaltyCount,
-          props.Penalties,
-          props.PenaltyTotal,
-          props.TotalPenalties,
-          props.PenaltyCnt,
-          v(`${base}.PenaltyCount`, ""),
-          v(`${base}.Penalties`, ""),
-          v(`${base}.PenaltyTotal`, ""),
-          v(`${base}.TotalPenalties`, "")
-        ].forEach(value => {
-          const n = Number(value);
-          if (Number.isFinite(n) && n > directCount) directCount = n;
-        });
-
-        // If no explicit count exists, count distinct Penalty(*) ids under this skater.
-        if (!directCount) {
-          const seenPenaltyIds = new Set();
-          Object.keys(stateObj).forEach(key => {
-            if (prefix && !key.startsWith(prefix)) return;
-            const shortKey = prefix && key.startsWith(prefix) ? key.slice(prefix.length) : key;
-            const pm = shortKey.match(new RegExp(`^Team\\(${tNum}\\)\\.Skater\\(${String(item.skaterId).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)\\.Penalty\\(([^)]+)\\)`));
-            if (pm) seenPenaltyIds.add(pm[1]);
-          });
-          directCount = seenPenaltyIds.size;
-        }
-
-        if (directCount > 0) {
-          const row = ensure(item.team, number, name || (number ? `#${number}` : `Skater ${item.skaterId}`));
-          while (row.codes.length < directCount) {
-            row.codes.push("—");
-            row.events.push({ code:"—", period: currentPeriod?.() || 1, jam: currentJam?.() || 0 });
-          }
-        }
-      });
-    } catch(e) {}
-
-    // Also infer current visible skaters from the lineup, so the detail view has
-    // names available before the first penalty is recorded.
-    getLineupSkatersFromDOM().forEach(s => {
-      ensure(s.team, s.number, s.name);
-    });
-
-    return Array.from(bySkater.values()).sort((a,b) => {
-      const teamSort = String(a.team).localeCompare(String(b.team));
-      if (teamSort) return teamSort;
-      const penaltySort = b.codes.length - a.codes.length;
-      if (penaltySort) return penaltySort;
+    return out.sort((a, b) => {
+      if (a.teamNum !== b.teamNum) return a.teamNum - b.teamNum;
+      if (b.count !== a.count) return b.count - a.count;
       return String(a.name).localeCompare(String(b.name));
     });
   }
+
 
   window.tmavCollectPenaltyDetails = collectPenaltyDetails;
 
@@ -7019,41 +7445,64 @@ setInterval(() => {
     const list = document.getElementById("penalty-detail-list");
     if (!list) return;
 
-    const rows = collectPenaltyDetails().filter(row => row.codes.length > 0);
+    const rows = collectPenaltyDetails().filter(row => row.count > 0);
 
     if (!rows.length){
-      list.innerHTML = '<div class="penalty-empty-state">No penalty history available yet.</div>';
+      list.innerHTML = '<div class="penalty-empty-state">No penalties recorded yet. This fills in as CRG receives assessed penalties.</div>';
       return;
     }
 
-    list.innerHTML = rows.map(row => {
-      const count = row.codes.length;
+    function skaterCard(row){
+      const count = row.count;
       const dangerClass = count >= 7 ? " is-danger" : count === 6 ? " is-warning" : "";
       const badgeClass = count >= 7 ? "danger" : count === 6 ? "warn" : "";
-      const teamLabel = String(row.team || "").toUpperCase().replace("TEAM","T") || "TEAM";
       const number = row.number ? `#${row.number}` : "";
-      const chips = (row.events && row.events.length ? row.events : row.codes.map(code => ({ code, period: currentPeriod?.() || 1, jam: currentJam?.() || 0 }))).map(ev => {
-        const code = ev.code;
-        const title = penaltyFullName(code);
-        const period = Number.isFinite(Number(ev.period)) ? Number(ev.period) : 1;
-        const jam = Number.isFinite(Number(ev.jam)) && Number(ev.jam) > 0 ? Number(ev.jam) : currentJam?.() || 0;
-        const context = `P${period} • J${jam || "—"}`;
-        return `<span class="penalty-code-chip" title="${title} — ${context}"><strong>${code}</strong><span class="penalty-code-chip-context">${context}</span></span>`;
+
+      const chips = row.events.map(ev => {
+        const title = penaltyFullName(ev.code);
+        const context = `P${ev.period || "—"} • J${ev.jam || "—"}`;
+        return `<span class="penalty-code-chip" title="${escHtml(title)} — ${context}"><strong>${escHtml(ev.code)}</strong><span class="penalty-code-chip-context">${context}</span></span>`;
       }).join("");
+
+      // Cross-check against CRG's own count. If CRG reports more penalties than we
+      // can identify by code, say so plainly rather than padding with placeholders.
+      const gap = count - row.identified;
+      const gapNote = gap > 0
+        ? `<div class="penalty-detail-gap">${count} penalt${count === 1 ? "y" : "ies"} — details available for ${row.identified}</div>`
+        : "";
 
       return `
         <div class="penalty-skater-card${dangerClass}">
           <div class="penalty-skater-header">
-            <div>
-              <div class="penalty-skater-name">${number ? number + " " : ""}${row.name}${count === 6 ? " ⚠️" : ""}</div>
-              <div class="penalty-skater-meta">${teamLabel}</div>
-            </div>
+            <div class="penalty-skater-name">${number ? escHtml(number) + " " : ""}${escHtml(row.name)}${count === 6 ? ' <span data-tip="6 penalties, one away from fouling out">⚠️</span>' : ""}</div>
             <div class="penalty-count-badge ${badgeClass}">${count} pen${count === 1 ? "" : "s"}</div>
           </div>
-          <div class="penalty-code-list">${chips}</div>
+          ${chips ? `<div class="penalty-code-list">${chips}</div>` : ""}
+          ${gapNote}
         </div>
       `;
-    }).join("");
+    }
+
+    // Group by team. The collector already sorts by team, then count, then name.
+    function teamName(teamNum){
+      const id = teamNum === 1 ? "t1-name" : "t2-name";
+      const nm = document.getElementById(id)?.textContent?.trim();
+      return nm && nm !== "—" ? nm : `T${teamNum}`;
+    }
+
+    let html = "";
+    [1, 2].forEach(teamNum => {
+      const teamRows = rows.filter(r => r.teamNum === teamNum);
+      if (!teamRows.length) return;
+      const teamTotal = teamRows.reduce((sum, r) => sum + r.count, 0);
+      html += `<div class="penalty-team-head penalty-team-head-t${teamNum}">` +
+        `<span class="penalty-team-name">${escHtml(teamName(teamNum))}</span>` +
+        `<span class="penalty-team-total">${teamTotal} penalt${teamTotal === 1 ? "y" : "ies"} · ${teamRows.length} skater${teamRows.length === 1 ? "" : "s"}</span>` +
+        `</div>`;
+      html += teamRows.map(skaterCard).join("");
+    });
+
+    list.innerHTML = html;
   }
 
   window.tmavRenderPenaltyDetail = renderPenaltyDetail;
@@ -7095,16 +7544,7 @@ setInterval(() => {
   }
 
   window.tmavTogglePenaltyDetail = togglePenaltyDetail;
-
-  document.addEventListener("keydown", function(e){
-    if (e.key && e.key.toLowerCase() === "x"){
-      const active = document.activeElement;
-      const tag = active && active.tagName ? active.tagName.toLowerCase() : "";
-      if (tag === "input" || tag === "textarea" || active?.isContentEditable) return;
-      e.preventDefault();
-      togglePenaltyDetail();
-    }
-  });
+  window.tmavOpenPenaltyDetail = openPenaltyDetail;
 
   document.addEventListener("click", function(e){
     const closeBtn = e.target.closest && e.target.closest('[data-close-modal]');
@@ -7144,10 +7584,10 @@ setInterval(() => {
   const ROTATION_MS = 7000;
   const EXPIRATION = { risk:30000, momentum:30000, performance:90000, trivia:120000 };
   const CATEGORIES = {
-    risk:{priority:1,emoji:"⚠️",label:"Risk / critical state",className:"is-risk"},
-    momentum:{priority:2,emoji:"🔥",label:"Momentum",className:"is-momentum"},
-    performance:{priority:3,emoji:"📊",label:"Performance",className:"is-performance"},
-    trivia:{priority:4,emoji:"🧊",label:"Trivia / filler",className:"is-trivia"}
+    risk:{priority:1,emoji:"⚠️",label:"Risk / critical state",tip:"Risk: something to watch right now",className:"is-risk"},
+    momentum:{priority:2,emoji:"🔥",label:"Momentum",tip:"Momentum: the game is shifting",className:"is-momentum"},
+    performance:{priority:3,emoji:"📊",label:"Performance",tip:"Performance: a stat worth mentioning",className:"is-performance"},
+    trivia:{priority:4,emoji:"🧊",label:"Trivia / filler",tip:"Trivia: extra color for a quiet moment",className:"is-trivia"}
   };
 
   const seen = new Map();
@@ -7163,7 +7603,9 @@ setInterval(() => {
   }
   const shareAlertState = new Map();
 
-  let currentIndex = 0;
+  const lastShownAt = new Map();
+  const trail = [];   // keys in the order they were on screen, for the arrow keys
+  let trailPos = -1;
   let lastRotation = 0;
   let manualHoldUntil = 0;
   let lastKey = "";
@@ -7210,6 +7652,8 @@ setInterval(() => {
   }
 
   function applyPriorityDecay(insight){
+    // Halftime notes read as a set, so they keep their order.
+    if(insight.live) return { ...insight, effectivePriority: insight.priority, decayPenalty: 0 };
     pruneInsightDecayMemory();
     const t = now();
     let penalty = 0;
@@ -7237,7 +7681,7 @@ setInterval(() => {
 
   function getNum(id){
     const txt = document.getElementById(id)?.textContent || "0";
-    const n = parseInt(String(txt).replace(/[^\\d-]/g,""),10);
+    const n = parseInt(String(txt).replace(/[^\d-]/g,""),10);
     return Number.isFinite(n) ? n : 0;
   }
 
@@ -7245,7 +7689,7 @@ setInterval(() => {
     bar.classList.remove("is-risk","is-momentum","is-performance","is-trivia","is-empty","is-in-jam","is-one-minute");
   }
 
-  function setInsight(insight){
+  function setInsight(insight, retracing=false){
     clearClasses();
 
     if(!insight){
@@ -7255,7 +7699,7 @@ setInterval(() => {
       }else{
         el.innerHTML = EMPTY_TEXT;
       }
-      el.title = insideTrackMuted ? "INSIDE TRACK is muted. Press I to unmute." : "No active Inside Track insight.";
+      el.dataset.tip = insideTrackMuted ? "Inside Track is muted. Press I to unmute." : "Nothing to note right now";
       lastKey = "";
       return;
     }
@@ -7263,9 +7707,17 @@ setInterval(() => {
     const previousKey = lastKey;
     bar.classList.add(insight.className);
     el.textContent = insideTrackMuted ? "INSIDE TRACK muted" : `${insight.emoji} ${insight.text}`;
-    el.title = insideTrackMuted ? "INSIDE TRACK is muted. Press I to unmute." : insight.label;
+    el.dataset.tip = insideTrackMuted ? "Inside Track is muted. Press I to unmute." : (CATEGORIES[insight.category]?.tip || insight.label);
     lastKey = insight.key;
-    if(insight.key !== previousKey) registerInsightDisplay(insight);
+    if(insight.key !== previousKey){
+      registerInsightDisplay(insight);
+      if(!retracing && trail[trail.length - 1] !== insight.key){
+        trail.push(insight.key);
+        if(trail.length > 40) trail.shift();
+        trailPos = trail.length - 1;
+      }
+    }
+    lastShownAt.set(insight.key, now());
     logInsight(insight);
   }
 
@@ -7294,7 +7746,9 @@ setInterval(() => {
       text:String(raw.text).trim(),
       createdAt,
       expiresAt,
-      persistent:!!raw.persistent
+      persistent:!!raw.persistent,
+      live:!!raw.live,
+      system:!!raw.system
     };
   }
 
@@ -7309,12 +7763,12 @@ setInterval(() => {
   }
 
   function currentPeriod(){
-    const n = parseInt((document.getElementById("period-num")?.textContent || "1").replace(/[^\\d]/g,""),10);
+    const n = parseInt((document.getElementById("period-num")?.textContent || "1").replace(/[^\d]/g,""),10);
     return Number.isFinite(n) ? n : 1;
   }
 
   function currentJam(){
-    const n = parseInt((document.getElementById("jam-num")?.textContent || "0").replace(/[^\\d]/g,""),10);
+    const n = parseInt((document.getElementById("jam-num")?.textContent || "0").replace(/[^\d]/g,""),10);
     return Number.isFinite(n) ? n : 0;
   }
 
@@ -7330,6 +7784,8 @@ setInterval(() => {
           t1: Number(row.t1s || row.t1 || 0),
           t2: Number(row.t2s || row.t2 || 0),
           total: Number(row.t1s || row.t1 || 0) + Number(row.t2s || row.t2 || 0),
+          total1: row.total1,
+          total2: row.total2,
           lTeam: Number(row.lTeam || 0),
           noLead: !Number(row.lTeam || 0),
           text: `${row.jName || ""} ${row.spTo || ""} ${row.oLbl || ""}`,
@@ -7340,6 +7796,7 @@ setInterval(() => {
           pjTeam: Number(row.pjTeam || 0),
           pjKill: row.pjKill || null,
           jName: row.jName || "",
+          reconstructed: !!row.reconstructed,
           calledElapsedSec: Number.isFinite(Number(row.calledElapsedSec)) ? Number(row.calledElapsedSec) : null,
           calledClock: row.calledClock || "",
           t1JammerName: row.t1JammerName || (Number(row.spTeam || 0) === 1 ? row.spTo : (Number(row.lTeam || 0) === 1 ? row.jName : "")) || "",
@@ -7349,42 +7806,7 @@ setInterval(() => {
         .filter(row => Number.isFinite(row.jam));
     }
 
-    return Array.from(document.querySelectorAll("#jam-history .jam-row")).map((row,idx)=>{
-      const jamText = row.querySelector(".jam-num")?.textContent || "";
-      const scoreText = row.querySelector(".jam-scores")?.textContent || "";
-      let jam = parseInt(jamText.replace(/[^\\d]/g,""),10);
-      if(!Number.isFinite(jam)) jam = idx + 1;
-
-      const m = scoreText.match(/\\+?(-?\\d+)\\D+\\+?(-?\\d+)/);
-      if(!m) return null;
-
-      const t1 = parseInt(m[1],10);
-      const t2 = parseInt(m[2],10);
-      if(!Number.isFinite(t1) || !Number.isFinite(t2)) return null;
-
-      return {
-        jam,
-        period:currentPeriod(),
-        t1,
-        t2,
-        total:t1+t2,
-        lTeam: row.textContent && /T1\s+Lead/i.test(row.textContent) ? 1 : row.textContent && /T2\s+Lead/i.test(row.textContent) ? 2 : 0,
-        noLead: !(row.textContent && /T[12]\s+Lead/i.test(row.textContent)),
-        text:row.textContent || "",
-        oLbl: row.textContent || "",
-        wentFullTime: /⏱️|Time/i.test(row.textContent || ''),
-        spTeam:0,
-        spTo:"",
-        pjTeam:0,
-        pjKill:null,
-        jName:"",
-        calledElapsedSec:null,
-        calledClock:"",
-        t1JammerName:"",
-        t2JammerName:"",
-        lineups:null
-      };
-    }).filter(Boolean);
+    return [];
   }
 
   function recent(limit=5){return rows().slice(0,limit);}
@@ -7411,6 +7833,9 @@ setInterval(() => {
     return historyRows.slice().reverse().map(row => {
       t1Total += Number(row.t1 || 0);
       t2Total += Number(row.t2 || 0);
+      // The board score wins when we have it; it includes adjustments that belong to no single jam.
+      if(Number.isFinite(row.total1)) t1Total = row.total1;
+      if(Number.isFinite(row.total2)) t2Total = row.total2;
 
       let leader = 0;
       if(t1Total > t2Total) leader = 1;
@@ -7549,7 +7974,9 @@ setInterval(() => {
     const out = [];
     ["t1","t2"].forEach(team=>{
       ["j","p","b1","b2","b3"].forEach(pos=>{
-        const name = document.getElementById(`${team}-${pos}-name`)?.textContent?.trim() || "";
+        // The points badge and warning sign sit inside the same element, so read only the name.
+        const nameEl = document.getElementById(`${team}-${pos}-name`);
+        const name = (nameEl?.querySelector(".jammer-name-text") || nameEl)?.textContent?.trim() || "";
         const number = document.getElementById(`${team}-${pos}-num`)?.textContent?.replace("#","").trim() || "";
         if(name && name !== "—") out.push({team,pos,name,number});
       });
@@ -7558,38 +7985,12 @@ setInterval(() => {
   }
 
   function penaltyCount(skater){
-    let count = 0;
-
-    if(typeof window.tmavCollectPenaltyDetails === "function"){
-      try{
-        (window.tmavCollectPenaltyDetails() || []).forEach(row=>{
-          const rn = String(row.number || "").replace("#","");
-          const name = String(row.name || "").toLowerCase();
-
-          if((rn && rn === skater.number) || (name && name === String(skater.name || '').replace(/⚠️/g, '').trim().toLowerCase())){
-            if(Array.isArray(row.codes)) count = Math.max(count,row.codes.length);
-            else if(row.count) count = Math.max(count,Number(row.count)||0);
-          }
-        });
-      }catch(e){}
+    const t = skater.team === "t1" ? 1 : skater.team === "t2" ? 2 : 0;
+    if(!t) return 0;
+    if(typeof window.tmavSkaterPenaltyCount === "function"){
+      try{ return window.tmavSkaterPenaltyCount(t, skater.number, skater.name); }catch(e){}
     }
-
-    return count;
-  }
-
-  function jammerName(text,team){
-    const token = team === "t1" ? "T1" : "T2";
-    const patterns = [
-      new RegExp("\\\\[" + token + "\\\\s+LEAD\\\\]\\\\s*([^\\\\[\\\\]|]+)","i"),
-      new RegExp("\\\\[" + token + "\\\\s+SP\\\\]\\\\s*([^\\\\[\\\\]|]+)","i")
-    ];
-
-    for(const p of patterns){
-      const m = String(text||"").match(p);
-      if(m && m[1]) return m[1].trim().replace(/[·|]+$/,"").trim();
-    }
-
-    return "";
+    return 0;
   }
 
   function formatJamRange(startJam, endJam){
@@ -7701,10 +8102,10 @@ setInterval(() => {
     return String(text || "")
       .replace(/\bis on a\b/gi,"—")
       .replace(/\bover the last\b/gi,"last")
-      .replace(/\bover\b/gi,"/")
+      .replace(/\bover(?=\s+\d)/gi,"/")
       .replace(/\bpoints\b/gi,"pts")
       .replace(/\bpoint\b/gi,"pt")
-      .replace(/\bJam\s+/g,"J")
+      .replace(/\bJam\s+(?=\d)/g,"J")
       .replace(/\s+—\s+/g," — ")
       .replace(/\s+/g," ")
       .trim();
@@ -7737,8 +8138,9 @@ setInterval(() => {
     });
     const kept = [];
     ordered.forEach(item => {
-      const isScoreLeadItem = String(item?.id || '').includes('score-lead-change') || String(item?.id || '').includes('game-tied');
-      if(isScoreLeadItem || !kept.some(prev => similarEnough(prev.text,item.text))) kept.push(item);
+      // These name the same people as other notes but say something different, so they always stay.
+      const standsAlone = /score-lead-change|game-tied|performance:hot:|performance:high:game:|matchup:|power-jam:|foul-out:|comeback:|timeouts-gone:|review-gone:|halftime:/.test(String(item?.id || ''));
+      if(standsAlone || !kept.some(prev => similarEnough(prev.text,item.text))) kept.push(item);
     });
     return kept;
   }
@@ -7774,9 +8176,17 @@ setInterval(() => {
     clearClasses();
     if(className) bar.classList.add(className);
     el.textContent = insideTrackMuted ? "INSIDE TRACK muted" : text;
-    el.title = insideTrackMuted ? "INSIDE TRACK is muted. Press I to unmute." : (title || text);
+    el.dataset.tip = insideTrackMuted ? "Inside Track is muted. Press I to unmute." : (title || text);
     lastKey = "";
     updateNavButtons(0);
+  }
+
+  // Shown even when muted: an announcer has to know the numbers have stopped moving.
+  function showConnectionLost(){
+    setInsideTrackStatus("", "is-risk", "Trying to reach CRG again. Everything on screen is from before the drop.");
+    el.textContent = connTarget
+      ? "⚠️ CONNECTION LOST — showing the last known score, reconnecting…"
+      : "⚠️ NOT CONNECTED — still trying to reach CRG…";
   }
 
   function maybeShowInJamQuietState(){
@@ -7835,22 +8245,204 @@ setInterval(() => {
     return false;
   }
 
+  function teamPoints(row, team){ return Number(team === 1 ? row.t1 : row.t2) || 0; }
+
+  // CRG adds a Penalty(0) coded FO when someone fouls out. Any other code there is an expulsion.
+  function foulOutInsights(){
+    const out = [];
+    [1,2].forEach(team => {
+      const pfx = `${CG}Team(${team}).Skater(`;
+      Object.keys(S).forEach(k => {
+        if(!k.startsWith(pfx) || !k.endsWith(").PenaltyCount")) return;
+        const base = k.slice(0, -".PenaltyCount".length);
+        const code = String(S[`${base}.Penalty(0).Code`] ?? "").trim().toUpperCase();
+        if(code ? code !== "FO" : Number(S[k]) < 7) return;
+        const name = String(S[`${base}.Name`] ?? "").trim();
+        const num = String(S[`${base}.RosterNumber`] ?? "").trim();
+        if(!name && !num) return;
+        out.push({
+          id:`risk:foul-out:t${team}:${base.slice(pfx.length, -1)}`,
+          category:"risk",
+          priority:0.9,
+          text:`${teamDisplayName(team)} — ${name || `#${num}`} has fouled out`
+        });
+      });
+    });
+    return out;
+  }
+
+  // The two jammers on the line, and what has happened every other time they met.
+  function matchupInsights(historyRows){
+    if(missingJamCount > 0) return [];
+    const up = {};
+    lineupSkaters().forEach(s => { if(s.pos === "j") up[s.team] = s.name; });
+    if(!up.t1 || !up.t2) return [];
+
+    const same = (a,b) => String(a || "").trim().toLowerCase() === b.toLowerCase();
+    const met = historyRows.filter(row => same(row.t1JammerName, up.t1) && same(row.t2JammerName, up.t2));
+    const pts1 = met.reduce((sum,row) => sum + teamPoints(row, 1), 0);
+    const pts2 = met.reduce((sum,row) => sum + teamPoints(row, 2), 0);
+    if(!met.length || (met.length === 1 && pts1 + pts2 === 0)) return [];
+
+    // Best score first, so it reads the way you'd say it.
+    const [a,b,x,y] = pts2 > pts1 ? [up.t2, up.t1, pts2, pts1] : [up.t1, up.t2, pts1, pts2];
+    return [{
+      id:`performance:matchup:${up.t1.toLowerCase()}|${up.t2.toLowerCase()}:${met.length}`,
+      category:"performance",
+      priority:1.1,
+      persistent:true,
+      text:`${a} vs ${b}: ${x}–${y} in ${met.length} ${met.length === 1 ? "jam" : "jams"}`
+    }];
+  }
+
+  function powerJamInsights(historyRows){
+    const latest = historyRows[0];
+    const team = latest ? latest.pjTeam : 0;
+    if((team !== 1 && team !== 2) || teamPoints(latest, team) < 5) return [];
+
+    // Backfilled jams don't say who had a power jam, so with any of those around only this one is certain.
+    const partial = missingJamCount > 0 || historyRows.some(row => row.reconstructed);
+    const jams = partial ? [latest] : historyRows.filter(row => row.pjTeam === team);
+    const pts = jams.reduce((sum,row) => sum + teamPoints(row, team), 0);
+    return [{
+      id:`performance:power-jam:t${team}:p${latest.period}j${latest.jam}`,
+      category:"performance",
+      priority:1.4,
+      text: partial
+        ? `${teamDisplayName(team)} — ${pts} pts on that power jam`
+        : `${teamDisplayName(team)} — ${pts} pts on ${jams.length} power ${jams.length === 1 ? "jam" : "jams"}`
+    }];
+  }
+
+  // Down 20 or more and now within half of it, then again within a quarter.
+  function comebackInsights(historyRows){
+    const line = gameScoreTimeline(historyRows);
+    if(line.length < 2) return [];
+    const out = [];
+    [1,2].forEach(team => {
+      let peak = 0, down = 0;
+      line.forEach(row => {
+        down = team === 1 ? row.gameT2 - row.gameT1 : row.gameT1 - row.gameT2;
+        peak = down > 0 ? Math.max(peak, down) : 0;   // a tie or a lead ends the comeback
+      });
+      if(peak < 20 || down <= 0 || down > peak / 2) return;
+      out.push({
+        id:`momentum:comeback:t${team}:${peak}:${down <= peak / 4 ? "quarter" : "half"}`,
+        category:"momentum",
+        priority:1.3,
+        text:`${teamDisplayName(team)} down ${peak}, now within ${down}`
+      });
+    });
+    return out;
+  }
+
+  // Officials correct timeouts and mark reviews retained a moment late, so give a zero time to settle.
+  const goneSince = {};
+  function goneForGood(key, gone){
+    if(!gone){ delete goneSince[key]; return false; }
+    goneSince[key] = goneSince[key] || now();
+    return now() - goneSince[key] >= 10000;
+  }
+
+  function timeoutInsights(clockSeconds){
+    const out = [];
+    if(!vb("InPeriod") || vb("InOvertime")) return out;
+    const late = currentPeriod() >= 2 && clockSeconds !== null && clockSeconds <= 300;
+    [1,2].forEach(team => {
+      const noTimeouts = crgTimeoutCount(team) === 0 && vn("Rule(Team.Timeouts)", 3) > 0;
+      const reviews = S[`${CG}Team(${team}).OfficialReviews`];
+      const noReview = reviews !== undefined && reviews !== null && Number(reviews) === 0 &&
+                       vn("Rule(Team.OfficialReviews)", 1) > 0 && !timeoutIsActive();
+
+      if(goneForGood(`to${team}`, noTimeouts)){
+        out.push({
+          id:`risk:timeouts-gone:t${team}${late ? ":late" : ""}`,
+          category:"risk",
+          priority:1.2,
+          text:`${late ? "Under 5:00 — " : ""}${teamDisplayName(team)} out of timeouts`
+        });
+      }
+      if(goneForGood(`or${team}`, noReview)){
+        out.push({
+          id:`risk:review-gone:t${team}:p${currentPeriod()}${late ? ":late" : ""}`,
+          category:"risk",
+          priority:1.2,
+          text: late ? `Under 5:00 — ${teamDisplayName(team)} has no review left` : `${teamDisplayName(team)} has lost its review`
+        });
+      }
+    });
+    return out;
+  }
+
+  // From the end of Period 1 until the first lineup of Period 2.
+  function atHalftime(historyRows){
+    if(!historyRows.length || historyRows.some(row => row.period !== 1)) return false;
+    if(vb("InPeriod") || vb("Clock(Lineup).Running") || timeoutIsActive()) return false;
+    const state = v("State", "");
+    return state !== "Finished" && state !== "Prepared";
+  }
+
+  function halftimeInsights(historyRows){
+    const out = [];
+    const add = (id, text) => out.push({
+      id:`performance:halftime:${id}`, category:"performance", priority:2 + out.length / 10, persistent:true, live:true, text:`Halftime — ${text}`
+    });
+
+    if(missingJamCount === 0){
+      [1,2].forEach(team => {
+        const jammers = new Map();
+        historyRows.forEach(row => {
+          const name = primaryJammerForRow(row, team).trim();
+          if(!name || name === "—") return;
+          const rec = jammers.get(name.toLowerCase()) || {name, pts:0, jams:0};
+          rec.pts += teamPoints(row, team);
+          rec.jams++;
+          jammers.set(name.toLowerCase(), rec);
+        });
+        const best = Math.max(0, ...[...jammers.values()].map(j => j.pts));
+        const top = [...jammers.values()].filter(j => j.pts === best);
+        if(!best || top.length > 2) return;
+        add(`top-jammer:t${team}`, top.length === 1
+          ? `top jammer for ${teamDisplayName(team)}: ${top[0].name}, ${best} pts in ${top[0].jams} ${top[0].jams === 1 ? "jam" : "jams"}`
+          : `top jammers for ${teamDisplayName(team)}: ${top[0].name} and ${top[1].name}, ${best} pts each`);
+      });
+
+      const leadPct = team => Math.round(historyRows.filter(row => row.lTeam === team).length / historyRows.length * 100);
+      if(historyRows.some(row => row.lTeam)) add("lead", `lead jammer: ${teamDisplayName(1)} ${leadPct(1)}%, ${teamDisplayName(2)} ${leadPct(2)}%`);
+
+      const big = historyRows.slice().reverse()
+        .flatMap(row => [1,2].map(team => ({row, team, pts:teamPoints(row, team)})))
+        .reduce((a,b) => b.pts > a.pts ? b : a);
+      if(big.pts > 0){
+        const who = primaryJammerForRow(big.row, big.team).trim();
+        add("big-jam", `biggest jam: ${who && who !== "—" ? `${who} (${teamDisplayName(big.team)})` : teamDisplayName(big.team)}, ${big.pts} pts in Jam ${big.row.jam}`);
+      }
+    }
+
+    add("penalties", `penalties: ${teamDisplayName(1)} ${gamePenaltyCount(1)}, ${teamDisplayName(2)} ${gamePenaltyCount(2)}`);
+    return out;
+  }
+
   function collectRules(){
     const insights = [];
-    if (Array.isArray(window.tmavOfficialReviewInsights)) {
-      window.tmavOfficialReviewInsights.forEach(item => {
-        if (item && item.text) insights.push({
-          id: item.id || `performance:or-outcome:${item.text}`,
-          category: item.category || 'performance',
-          text: item.text
-        });
+    if(missingJamCount > 0 && !newGamePromptPending){
+      insights.push({
+        id:`system:missing-jams:${missingJamCount}`,
+        category:"risk",
+        text:`${missingJamCount} jam${missingJamCount === 1 ? "" : "s"} missing — open History (J), then Retrieve Missing Data`,
+        persistent:true,
+        system:true
       });
     }
     const historyRows = rows();
+    insights.push(...foulOutInsights());
+    insights.push(...matchupInsights(historyRows));
+    insights.push(...powerJamInsights(historyRows));
+    insights.push(...comebackInsights(historyRows));
+    insights.push(...timeoutInsights(periodClockSecondsRemaining()));
     insights.push(...jammerMilestoneInsights());
     insights.push(...scoreLeadChangeInsights(historyRows));
     const r = recent(5);
-    const jamNo = currentJam();
 
     lineupSkaters().forEach(s=>{
       const c = penaltyCount(s);
@@ -7975,7 +8567,7 @@ setInterval(() => {
         rows().slice().reverse().forEach(row => {
           const leadTeam = Number(row.lTeam || 0);
           if(leadTeam !== 1 && leadTeam !== 2) return;
-          const name = primaryJammerForRow(row, leadTeam).trim();
+          const name = String(row.jName || primaryJammerForRow(row, leadTeam)).trim();
           if(!name || name === "—") return;
           const teamKey = leadTeam === 1 ? "t1" : "t2";
           const key = `${row.period}:${leadTeam}:${name.toLowerCase()}`;
@@ -8050,9 +8642,9 @@ setInterval(() => {
       r.forEach(row=>{
         ["t1","t2"].forEach(team=>{
           const pts = row[team] || 0;
-          const name = jammerName(row.text,team);
+          const name = primaryJammerForRow(row, team === "t1" ? 1 : 2).trim();
 
-          if(pts>0 && name){
+          if(pts>0 && name && name !== "—"){
             stats[team][name] = stats[team][name] || {pts:0,jams:0};
             stats[team][name].pts += pts;
             stats[team][name].jams += 1;
@@ -8064,7 +8656,7 @@ setInterval(() => {
         Object.entries(map).forEach(([name,stat])=>{
           if(stat.jams >= 2 && stat.pts >= 12){
             insights.push({
-              id:`performance:hot:${team}:${name}:${stat.pts}`,
+              id:`performance:hot:${team}:${name}:${stat.pts}:p${r[0].period}:j${r[0].jam}`,
               category:"performance",
               text:`${teamKeyDisplayName(team)} — ${name}: ${stat.pts} pts, last 5`
             });
@@ -8088,27 +8680,27 @@ setInterval(() => {
       const h2=hold("t2");
 
       if(h1>=3){
-        insights.push({id:`performance:hold:t1:${h1}:${r[0].jam}`,category:"performance",text:`${teamDisplayName(1)} — ${teamDisplayName(2)} scoreless ${h1} jams`});
+        insights.push({id:`performance:hold:t1:${h1}:p${r[0].period}j${r[0].jam}`,category:"performance",text:`${teamDisplayName(1)} — ${teamDisplayName(2)} scoreless ${h1} jams`});
       }
 
       if(h2>=3){
-        insights.push({id:`performance:hold:t2:${h2}:${r[0].jam}`,category:"performance",text:`${teamDisplayName(2)} — ${teamDisplayName(1)} scoreless ${h2} jams`});
+        insights.push({id:`performance:hold:t2:${h2}:p${r[0].period}j${r[0].jam}`,category:"performance",text:`${teamDisplayName(2)} — ${teamDisplayName(1)} scoreless ${h2} jams`});
       }
 
       if(r[1].t2>=10 && r[1].t1===0 && r[0].t1>=8 && r[0].t1>r[0].t2){
-        insights.push({id:`momentum:response:t1:${r[0].jam}:${r[1].t2}`,category:"momentum",text:`${teamDisplayName(1)} — answers after ${r[1].t2}-pt jam`});
+        insights.push({id:`momentum:response:t1:p${r[0].period}j${r[0].jam}:${r[1].t2}`,category:"momentum",text:`${teamDisplayName(1)} — answers after ${r[1].t2}-pt jam`});
       }
 
       if(r[1].t1>=10 && r[1].t2===0 && r[0].t2>=8 && r[0].t2>r[0].t1){
-        insights.push({id:`momentum:response:t2:${r[0].jam}:${r[1].t1}`,category:"momentum",text:`${teamDisplayName(2)} — answers after ${r[1].t1}-pt jam`});
+        insights.push({id:`momentum:response:t2:p${r[0].period}j${r[0].jam}:${r[1].t1}`,category:"momentum",text:`${teamDisplayName(2)} — answers after ${r[1].t1}-pt jam`});
       }
 
       if(r[1].t1>=10 && r[0].t1===0 && r[0].t2>0){
-        insights.push({id:`performance:clutch:t2:${r[0].jam}:${r[1].t1}`,category:"performance",text:`${teamDisplayName(1)} scoreless after ${r[1].t1}-pt jam`});
+        insights.push({id:`performance:clutch:t2:p${r[0].period}j${r[0].jam}:${r[1].t1}`,category:"performance",text:`${teamDisplayName(1)} scoreless after ${r[1].t1}-pt jam`});
       }
 
       if(r[1].t2>=10 && r[0].t2===0 && r[0].t1>0){
-        insights.push({id:`performance:clutch:t1:${r[0].jam}:${r[1].t2}`,category:"performance",text:`${teamDisplayName(2)} scoreless after ${r[1].t2}-pt jam`});
+        insights.push({id:`performance:clutch:t1:p${r[0].period}j${r[0].jam}:${r[1].t2}`,category:"performance",text:`${teamDisplayName(2)} scoreless after ${r[1].t2}-pt jam`});
       }
 
       function fullTimeStreak(){
@@ -8119,7 +8711,7 @@ setInterval(() => {
         }
         if(streak >= 3){
           insights.push({
-            id:`risk:full-time-streak:${streak}:${r[0].period}:${r[0].jam}`,
+            id:`risk:full-time-streak:${streak}:${r[0].period}:p${r[0].period}j${r[0].jam}`,
             category:"risk",
             text:`${streak} straight 2-minute jams`
           });
@@ -8213,7 +8805,7 @@ setInterval(() => {
 
           if(latestNet >= 12){
             insights.push({
-              id:`lineup:big:${teamKey}:${latest.jam}:${sig}`,
+              id:`lineup:big:${teamKey}:p${latest.period}j${latest.jam}:${sig}`,
               category:"performance",
               text:`${teamLabel} line +${latestNet}, J${latest.jam} (${label})`
             });
@@ -8221,7 +8813,7 @@ setInterval(() => {
 
           if(latestFor >= 8 && latestAgainst === 0){
             insights.push({
-              id:`lineup:shutout:${teamKey}:${latest.jam}:${sig}`,
+              id:`lineup:shutout:${teamKey}:p${latest.period}j${latest.jam}:${sig}`,
               category:"performance",
               text:`${teamLabel} line ${latestFor}–0, J${latest.jam} (${label})`
             });
@@ -8245,21 +8837,21 @@ setInterval(() => {
         });
       }
 
-      if(jamNo >= 5){
+      if(historyRows.length >= 5){
         const latest = r[0];
         const prior = rows().slice(1);
         const max = (arr,prop)=>arr.reduce((m,row)=>Math.max(m,Number(row[prop])||0),0);
 
         if(latest.total>18 && latest.total>max(prior,"total")){
-          insights.push({id:`performance:high:game:${latest.jam}`,category:"performance",text:`Game high: J${latest.jam}, ${latest.total} pts`});
+          insights.push({id:`performance:high:game:p${latest.period}j${latest.jam}`,category:"performance",text:`Game high: J${latest.jam}, ${latest.total} pts`});
         }
 
         if(latest.t1>18 && latest.t1>max(prior,"t1")){
-          insights.push({id:`performance:high:t1:${latest.jam}`,category:"performance",text:`${teamDisplayName(1)} game high: ${latest.t1} pts`});
+          insights.push({id:`performance:high:t1:p${latest.period}j${latest.jam}`,category:"performance",text:`${teamDisplayName(1)} game high: ${latest.t1} pts`});
         }
 
         if(latest.t2>18 && latest.t2>max(prior,"t2")){
-          insights.push({id:`performance:high:t2:${latest.jam}`,category:"performance",text:`${teamDisplayName(2)} game high: ${latest.t2} pts`});
+          insights.push({id:`performance:high:t2:p${latest.period}j${latest.jam}`,category:"performance",text:`${teamDisplayName(2)} game high: ${latest.t2} pts`});
         }
       }
 
@@ -8267,19 +8859,18 @@ setInterval(() => {
         const total4 = r.slice(0,4).reduce((s,row)=>s+row.total,0);
 
         if(total4 <= 10){
-          insights.push({id:`trivia:slow:${r[0].jam}`,category:"trivia",text:`Game — slowed pace (${total4} pts last 4 jams)`});
+          insights.push({id:`trivia:slow:p${r[0].period}j${r[0].jam}`,category:"trivia",text:`Game — slowed pace (${total4} pts last 4 jams)`});
         }
 
         const prior3 = r.slice(1,4).reduce((s,row)=>s+row.total,0);
 
         if(prior3 <= 8 && r[0].total >= 14){
-          insights.push({id:`trivia:breakopen:${r[0].jam}`,category:"trivia",text:"Game — breaks open after slow stretch"});
+          insights.push({id:`trivia:breakopen:p${r[0].period}j${r[0].jam}`,category:"trivia",text:"Game — breaks open after slow stretch"});
         }
       }
     }
 
     const clock = document.getElementById("period-clock")?.textContent || "";
-    const mins = parseInt(clock.split(":")[0],10);
     const s1=getNum("t1-score");
     const s2=getNum("t2-score");
     const diff=Math.abs(s1-s2);
@@ -8288,12 +8879,13 @@ setInterval(() => {
     // Period-clock 1:00 warning is handled as a display-only status in update(),
     // not as an historyd Inside Track insight.
 
-    if(Number.isFinite(mins) && mins <= 5 && diff <= 20 && diff > 0){
+    // Late-game notes run from 5:00 down to the final whistle, never in Period 1.
+    if(currentPeriod() >= 2 && clockSeconds > 0 && clockSeconds <= 300 && diff <= 20 && diff > 0){
       const leader = s1>s2 ? teamDisplayName(1) : teamDisplayName(2);
       const trailer = s1>s2 ? teamDisplayName(2) : teamDisplayName(1);
       insights.push({id:`trivia:time:${leader}:${diff}`,category:"trivia",text:`${leader} +${diff}, under 5:00`});
 
-      if(mins <= 3){
+      if(clockSeconds <= 180){
         insights.push({id:`trivia:close:${leader}:${diff}`,category:"trivia",text:`${leader} closing window`});
         insights.push({id:`trivia:stops:${trailer}:${diff}`,category:"trivia",text:`${trailer} needs stops`});
       }
@@ -8304,12 +8896,22 @@ setInterval(() => {
       insights.push(...fillerInsights(historyRows));
     }
 
+    if(atHalftime(historyRows)){
+      // The last jam's risk and momentum notes still get their turn. The rest start their clock now,
+      // so they don't turn up in Period 2 as if they had just happened.
+      insights.forEach(normalize);
+      const fresh = insights.filter(insight => insight.category === "risk" || insight.category === "momentum");
+      insights.length = 0;
+      insights.push(...fresh, ...halftimeInsights(historyRows));
+    }
+
     return suppressSimilarInsights(insights).map(insight => ({...insight, text:compactAlertText(insight.text)}));
   }
 
   // Main Inside Track update loop.
   // It intentionally suppresses normal insights during live jams, then resumes between jams.
   function update(force=false){
+    if(connectionLost){ showConnectionLost(); return; }
     // In-jam behavior: stay quiet, except the period 1:00 warning.
     if(maybeShowPeriodOneMinuteStatus()) return;
     if(maybeShowInJamQuietState()) return;
@@ -8317,7 +8919,6 @@ setInterval(() => {
     const active = visible(collectRules());
 
     if(!active.length){
-      currentIndex=0;
       setInsight(null);
       updateNavButtons(0);
       return;
@@ -8326,27 +8927,33 @@ setInterval(() => {
     const t = now();
     updateNavButtons(active.length);
 
-    const activeIndex = active.findIndex(i=>i.key===lastKey);
-    if(activeIndex < 0){
-      currentIndex=0;
+    const current = active.find(i=>i.key===lastKey);
+    if(!current){
       lastRotation=t;
       setInsight(active[0]);
       return;
     }
 
-    currentIndex = activeIndex;
-
     if(!force && manualHoldUntil > t){
-      setInsight(active[currentIndex] || active[0]);
+      setInsight(current);
       return;
     }
 
     if(force || t-lastRotation >= ROTATION_MS){
-      currentIndex=(currentIndex+1)%active.length;
       lastRotation=t;
+      setInsight(nextInsight(active));
+      return;
     }
 
-    setInsight(active[currentIndex] || active[0]);
+    setInsight(current);
+  }
+
+  // Whatever has waited longest goes next, highest priority first among notes nobody has seen yet.
+  // The list gets re-sorted constantly, so stepping through it by position kept repeating two notes.
+  function nextInsight(active){
+    return active
+      .filter(i => i.key !== lastKey)
+      .sort((a,b) => (lastShownAt.get(a.key) || 0) - (lastShownAt.get(b.key) || 0))[0] || active[0];
   }
 
   function updateNavButtons(count){
@@ -8357,6 +8964,7 @@ setInterval(() => {
   }
 
   function navigateInsideTrack(direction){
+    if(connectionLost) return;
     const active = visible(collectRules());
     if(!active.length){
       setInsight(null);
@@ -8366,12 +8974,18 @@ setInterval(() => {
 
     updateNavButtons(active.length);
 
-    const activeIndex = active.findIndex(i => i.key === lastKey);
-    currentIndex = activeIndex >= 0 ? activeIndex : currentIndex;
-    currentIndex = (currentIndex + direction + active.length) % active.length;
     lastRotation = now();
     manualHoldUntil = lastRotation + 8000;
-    setInsight(active[currentIndex] || active[0]);
+
+    // Back retraces what was on screen; forward returns along that path, then moves on to new notes.
+    for(let pos = trailPos + direction; pos >= 0 && pos < trail.length; pos += direction){
+      const item = active.find(i => i.key === trail[pos]);
+      if(!item || item.key === lastKey) continue;
+      trailPos = pos;
+      setInsight(item, true);
+      return;
+    }
+    if(direction > 0) setInsight(nextInsight(active));
   }
 
   function stamp(){
@@ -8382,7 +8996,16 @@ setInterval(() => {
   }
 
   function logInsight(insight){
-    if(!insight || !insight.text || historySeen.has(insight.key)) return;
+    if(!insight || !insight.text || insight.system) return;
+    if(historySeen.has(insight.key)){
+      // Stats get corrected during the break, so halftime notes keep their saved copy current.
+      const saved = insight.live && history.find(item => item.key === insight.key);
+      if(!saved || saved.text === insight.text) return;
+      saved.text = insight.text;
+      renderhistory();
+      if (typeof window.tmavScheduleGameStateSave === "function") window.tmavScheduleGameStateSave();
+      return;
+    }
 
     historySeen.add(insight.key);
     history.unshift({
@@ -8448,7 +9071,7 @@ setInterval(() => {
     list.innerHTML = groupedhistoryItems(visiblehistory,true).map(group=>`
       <div class="inside-track-history-jam-group">
         <div class="inside-track-history-jam-header">${group.label}</div>
-        ${group.items.map(item=>`<div class="inside-track-history-item"><div class="inside-track-history-time">${item.historyClock || "—"}</div><div class="inside-track-history-text">${item.emoji} ${item.text}</div></div>`).join("")}
+        ${group.items.map(item=>`<div class="inside-track-history-item"><div class="inside-track-history-time">${item.historyClock || "—"}</div><div class="inside-track-history-text"><span data-tip="${escHtml(CATEGORIES[item.category]?.tip || '')}">${escHtml(item.emoji)}</span> ${escHtml(item.text)}</div></div>`).join("")}
       </div>
     `).join("");
   }
@@ -8521,7 +9144,7 @@ setInterval(() => {
 
     if(insideTrackMuted){
       el.textContent = "Inside Track muted";
-      el.title = "INSIDE TRACK is muted. Press I to unmute.";
+      el.dataset.tip = "Inside Track is muted. Press I to unmute.";
     }else{
       update(true);
     }
@@ -8544,6 +9167,18 @@ setInterval(() => {
     renderhistory();
   }
 
+  // A new game reuses the same jam and period numbers, so forget what was already shown.
+  window.tmavResetInsideTrackMemory=() => {
+    seen.clear();
+    shareAlertState.clear();
+    Object.keys(goneSince).forEach(k => delete goneSince[k]);
+    periodOneMinuteShown.clear();
+    recentInsightDisplays.length = 0;
+    lastShownAt.clear();
+    trail.length = 0;
+    trailPos = -1;
+    lastKey = "";
+  };
   window.tmavInsideTrackCategories=CATEGORIES;
   window.tmavUpdateInsideTrack=update;
   window.tmavInsideTrackhistory=history;
@@ -8676,6 +9311,7 @@ setInterval(() => {
     if (action === "about") clickKey("a");
     else if (action === "history") clickKey("j");
     else if (action === "penalties") clickKey("p");
+    else if (action === "officials") clickKey("o");
     else if (action === "inside") clickKey("t");
     else if (action === "mute") clickKey("i");
     else if (action === "theme") clickKey("d");
